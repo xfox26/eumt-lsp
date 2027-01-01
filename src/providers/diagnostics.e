@@ -15,6 +15,7 @@ include std/thread.e
 include std/convert.e
 include json_adapter.e
 include uri.e
+include config.e
 include rpc.e
 
 -- Diagnostic severity (LSP)
@@ -172,6 +173,23 @@ function quote_arg(sequence s)
 	return s
 end function
 
+function find_local_cfg(sequence file_path)
+	sequence norm = uri:normalize_slashes(file_path)
+	for i = length(norm) to 1 by -1 do
+		if norm[i] = '/' then
+			sequence dir_path = norm[1 .. i - 1]
+			if length(dir_path) > 0 then
+				sequence cand = uri:to_native_path(dir_path & "/eu.cfg", -1)
+				if filesys:file_exists(cand) then
+					return cand
+				end if
+			end if
+			exit
+		end if
+	end for
+	return ""
+end function
+
 function diag_worker(sequence doc_uri, sequence file_path, sequence explicit_cfg, sequence eui_exe)
 	sequence tmp_dir = filesys:temp_file("", "eumt_diag_", "_d", 0)
 	if length(tmp_dir) = 0 then
@@ -183,15 +201,25 @@ function diag_worker(sequence doc_uri, sequence file_path, sequence explicit_cfg
 		tmp_out = tmp_dir & "\\out.txt"
 	end ifdef
 
-	-- Run inside isolated temp dir so `eui -test` never pollutes workspace with `ex.err`
+	sequence cfg_to_use = explicit_cfg
+	if length(cfg_to_use) = 0 then
+		cfg_to_use = find_local_cfg(file_path)
+	end if
+
+	-- Run inside isolated temp dir so `eui -test` never pollutes workspace with `ex.err`.
+	-- Pass resolved absolute `-i` directories (not just `-c eu.cfg`) because `eui` resolves
+	-- relative `-i` paths in `eu.cfg` against `cwd`, not against the `eu.cfg` directory.
 	sequence cmd = ""
 	ifdef WINDOWS then
 		cmd = "cd /d " & quote_arg(tmp_dir) & " && " & quote_arg(eui_exe) & " -batch -test"
 	elsedef
 		cmd = "cd " & quote_arg(tmp_dir) & " && " & quote_arg(eui_exe) & " -batch -test"
 	end ifdef
-	if length(explicit_cfg) > 0 then
-		cmd &= " -c " & quote_arg(explicit_cfg)
+	if length(cfg_to_use) > 0 then
+		sequence abs_inc_dirs = cfg:parse_eu_cfg_file(cfg_to_use)
+		for i = 1 to length(abs_inc_dirs) do
+			cmd &= " -i " & quote_arg(abs_inc_dirs[i])
+		end for
 	end if
 	cmd &= " " & quote_arg(file_path) & " > " & quote_arg(tmp_out) & " 2>&1"
 

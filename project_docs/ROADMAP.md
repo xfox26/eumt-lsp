@@ -48,6 +48,8 @@ Plano incremental baseado em [SPEC_INITIAL.md](SPEC_INITIAL.md).
 - [x] Validar `eutest` (**4/4**), teste E2E real `stdio` (9 mensagens + `publishDiagnostics` assíncrono, 144 arquivos indexados) e `editors/vscode` (`compile`, `test`, `validate`)
 
 ## Fase 5 — Empacotamento e Testes End-to-End
-- [ ] Scripts de build para compilar `eumt-lsp` via `euc` (Windows + Linux, `-j2`, `USE_CCACHE=1`)
-- [ ] Copiar `LICENSE` (e README específico) e empacotar extensão `.vsix` via `vsce` dentro de `editors/vscode/` (VS Code Marketplace & Open VSX)
-- [ ] Teste end-to-end: projeto com `eu.cfg`, autocomplete (built-in + include + local + `.eup`), signature help, `F12`, `F5` com captura de `ex.err` abrindo arquivo incluído
+- [x] `scripts/build-lsp.sh` (`euc` Linux x64 864 KB + cross-compile Windows x64 1,5 MB, `-j2`, `USE_CCACHE=1`, staging `libeujson.so`/`eujson.dll`)
+- [x] `scripts/build-vsix.sh` (compile + test + validate + `vsce package` → `build/eumt-vscode.vsix` 964 KB, 250 arquivos)
+- [x] `scripts/e2e-test.mjs` — validado contra `build/linux-x64/eumt-lsp` (**674 ms**), `editors/vscode/bin/eumt-lsp` (**698 ms**) e `eui src/main.ex` (**1.655 ms**) — **todos exit 0, stderr 0, zero vazamento `ex.err`**
+- [x] Smoke test real Windows x64 (`build/windows-x64/eumt-lsp.exe`) — `--version` e handshake `stdio` JSON-RPC (`_setmode` binário OK, **exit 0, stderr 0**)
+- [ ] Rodada de melhorias upstream (`UPSTREAM_FEEDBACK.md`: `[UP-IMP-001]`–`[UP-IMP-008]`) e simplificação dos workarounds no `eumt-lsp`

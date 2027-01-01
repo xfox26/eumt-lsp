@@ -2,7 +2,7 @@
   "project": "eumt-lsp",
   "repository": "https://github.com/xfox26/eumt-lsp",
   "default_branch": "master",
-  "current_phase": "Fase 4 concluída — pronto para Fase 5 (build euc, empacotamento .vsix e E2E final)",
+  "current_phase": "Fase 5 concluída — v0.1.0 validada em Linux x64 e Windows x64; pronto para rodada upstream",
   "license": "MIT",
   "layout": "Option C (flattened LSP root: eu.cfg, src/, tests/ + editors/vscode/)",
   "last_updated": "2027-01-01",
@@ -39,5 +39,5 @@
     "license": "MIT — Copyright (c) 2027 Douglas Pereira ([ADR-009])."
   },
   "open_questions": [],
-  "next_action": "Iniciar Fase 5: scripts de build euc (Linux + Windows, -j2, USE_CCACHE=1), empacotamento .vsix via vsce em editors/vscode/, e validação end-to-end com binário compilado."
+  "next_action": "Repassar itens [UP-IMP-001]..[UP-IMP-008] de project_docs/UPSTREAM_FEEDBACK.md para os agentes de threaded_euphoria / eu-web / eu-json; após correções upstream, remover workarounds e inferir eui_dir a partir de --eui no binário compilado ([INS-014])."
 }

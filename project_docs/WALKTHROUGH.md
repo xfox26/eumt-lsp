@@ -108,3 +108,22 @@
   - E2E real `stdio` JSON-RPC → **exit 0, stderr 0 bytes, 9 msgs, 2 `publishDiagnostics` assíncronos, 144 arquivos indexados em background**.
   - `editors/vscode`: `npm run compile` (0 erros), `npm test` (7/7), `npm run validate` (OK).
 - **Pendências:** Fase 5 (build `euc` Linux/Windows, empacotamento `.vsix` e validação E2E com binário compilado).
+
+## 2027-01-01 — Fase 5 concluída: Builds `euc` (Linux + Windows x64), `.vsix` e E2E completo
+- **Arquivos criados/alterados:**
+  - `src/providers/diagnostics.e`: resolve `<file_dir>/eu.cfg` em caminhos absolutos `-i <dir>` ao executar `eui -batch -test` em diretório temporário (`[UP-IMP-008]`).
+  - `scripts/build-lsp.sh`: build `euc` para `linux-x64` e cross-compile `windows-x64` (`-cc-prefix x86_64-w64-mingw32-`, `USE_CCACHE=1`, `-j2`, cópia de `libeujson.so`/`eujson.dll` para `build/lib/` e `editors/vscode/lib/`, `[UP-IMP-006]`, `[UP-IMP-007]`).
+  - `scripts/build-vsix.sh`: compile + test + validate + `vsce package` em `editors/vscode/` → `build/eumt-vscode.vsix`.
+  - `scripts/e2e-test.mjs`: suíte E2E reutilizável cobrindo `eu.cfg`, `ns:`, locais, built-ins, `.eup` guard/código, nested `signatureHelp`, `hover`, `definition` (símbolo + `include`), `documentSymbol`, `publishDiagnostics` (clean=0, bad=`0135`), zero stderr e zero vazamento `ex.err`.
+  - `.gitignore`: adicionado `editors/vscode/lib/`.
+  - `editors/vscode/package.json` / `package-lock.json`: fixado `@types/vscode@1.85.0` para compatibilidade com `vsce`.
+- **Validação executada:**
+  - `./scripts/build-lsp.sh --platform linux-x64 --stage-vscode` → `build/linux-x64/eumt-lsp` (**864 KB**, 18 s).
+  - `./scripts/build-lsp.sh --platform windows-x64` → `build/windows-x64/eumt-lsp.exe` (**1,5 MB**, 67 s).
+  - `node scripts/e2e-test.mjs ./build/linux-x64/eumt-lsp` → **PASSED in 674 ms** (msgs=14, diags=3, stderr=0, no `ex.err` leak).
+  - `node scripts/e2e-test.mjs ./editors/vscode/bin/eumt-lsp` → **PASSED in 698 ms**.
+  - `node scripts/e2e-test.mjs` (`eui src/main.ex`) → **PASSED in 1655 ms**.
+  - Windows x64 (`./build/windows-x64/eumt-lsp.exe`): `--version` → `eumt-lsp 0.1.0` (**exit 0**); handshake `stdio` JSON-RPC → **exit 0, stderr 0, `Content-Length` binário exato (`_setmode` OK)**.
+  - `./scripts/build-vsix.sh` → `build/eumt-vscode.vsix` (**964 KB**, 250 arquivos).
+- **Feedback upstream adicionado:** `[UP-IMP-006]` (`eu-json` `loader.e`), `[UP-IMP-007]` (`euc` flags duplicadas + `--help`), `[UP-IMP-008]` (`eui -c eu.cfg` `-i` relativo).
+- **Pendências:** Rodada upstream (`UPSTREAM_FEEDBACK.md`) + limpeza dos workarounds quando as melhorias upstream entrarem + ajuste `eui_dir` via `--eui` (`[INS-014]`).

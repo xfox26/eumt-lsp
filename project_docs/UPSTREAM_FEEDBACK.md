@@ -57,3 +57,29 @@
 - **Evidência:** `cd /tmp/eumt_dtest && eui -batch -test bad.ex > out.txt 2>&1` gravou `/tmp/eumt_dtest/ex.err` (215 bytes).
 - **Impacto no `eumt-lsp`:** Exige workaround em `src/providers/diagnostics.e` rodando `eui -batch -test` dentro de um diretório temporário isolado para evitar poluir o repositório do usuário com `ex.err` a cada salvamento/abertura.
 - **Sugestão:** Suprimir criação de `ex.err` quando `-test` for passado (ou adicionar flag `-no-exerr` / `-batch-quiet`).
+
+### `[UP-IMP-006]` `eu-json` `loader.e` (e `LOADER_TEMPLATE.e`) não busca `<exe_dir>/lib/` nem `<exe_dir>/`
+- **Status:** aberto
+- **Alvo:** `eu-json` (e `eu-ecosystem/LOADER_TEMPLATE.e`)
+- **Versão verificada:** `/home/doug/eu-json/include/ext/json/loader.e` (linhas 102–145)
+- **Evidência:** `./build/linux-x64/eumt-lsp --version` falhou com `ERROR [eu-json]: could not load shared library (expected lib/libeujson.so or lib/eujson.dll).` mesmo antes de executar `main()`.
+- **Impacto no `eumt-lsp`:** Apps compilados via `euc` (como `editors/vscode/bin/eumt-lsp`) precisam colocar `libeujson.so`/`eujson.dll` em `<exe_dir>/../lib/` (`editors/vscode/lib/`).
+- **Sugestão:** Adicionar `<exe_dir>/lib/` e `<exe_dir>/` na lista de busca de `load_ext_library()` (e considerar lazy-load para que `--version`/`--help` funcionem mesmo sem a DLL).
+
+### `[UP-IMP-007]` `euc` rejeita `-con`/`-arch` duplicados e `euc --help` exibe códigos `<0356>::`/`<0600>::`
+- **Status:** aberto
+- **Alvo:** `threaded_euphoria` (core / `euc`)
+- **Versão verificada:** `v4.2.0-threaded.11` (`7c2fce3`, 2026-12-29)
+- **Evidência:**
+  - `euc -con ...` → `option 'con' must not occur more than once in the command line.` (já está em `bin/eu.cfg`).
+  - `euc -arch X86_64 ...` → `option 'arch' must not occur more than once in the command line.`
+  - `euc --help` imprime `<0356>::`, `<0600>::` e `Command line argument [1] requires a parameter` na descrição de `-lib-pic`.
+- **Sugestão:** Tornar flags idempotentes (`-con`, `-arch`, `-gcc`) substituíveis na CLI sobre `eu.cfg` e limpar as strings de `euc --help`.
+
+### `[UP-IMP-008]` `eui -c <cfg>` resolve `-i` relativo contra `cwd`, não contra o diretório do `eu.cfg`
+- **Status:** aberto
+- **Alvo:** `threaded_euphoria` (core)
+- **Versão verificada:** `v4.2.0-threaded.11` (`7c2fce3`, 2026-12-29)
+- **Evidência:** Em `scripts/e2e-test.mjs`, rodar `eui -batch -test -c /tmp/eumt_p5_e2e/eu.cfg clean.ex` com `cwd=/tmp/eumt_diag_...` (onde `eu.cfg` contém `-i lib`) falhou com `<0052>:: can't find 'mathx.e'`.
+- **Impacto no `eumt-lsp`:** Contornado em `src/providers/diagnostics.e` parseando `eu.cfg` e passando `-i <abs_dir>` diretamente.
+- **Sugestão:** Resolver caminhos relativos `-i` dentro de um `eu.cfg` em relação à pasta do próprio `eu.cfg` (ou adicionar flag explícita para isso).

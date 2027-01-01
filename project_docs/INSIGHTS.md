@@ -77,3 +77,11 @@ Formato: `[INS-NNN] Título` — Data, Evidência (caminho/comando), Descoberta.
   1. Mesmo com `-test`, `eui` grava `ex.err` no diretório de trabalho atual quando há erro de sintaxe. Para não poluir o workspace do usuário, `diagnostics.e` executa `eui -batch -test` dentro de um diretório temporário isolado e remove `ex.err`/`out.txt` ao terminar.
   2. Chamar `thread_join_all()` no handler de `shutdown` evita o aviso `[threaded_euphoria WARNING] Main thread exited while N worker thread(s) were still RUNNING!` e garante que diagnósticos/snapshots em voo concluam com `exit 0`.
   3. `label` é palavra reservada (`keylist.e`) e `constant` não é permitido dentro de funções.
+
+### `[INS-014]` Diferenças práticas entre `eui` e `euc` no `eumt-lsp`
+- **Data:** 2027-01-01
+- **Evidência:** `scripts/e2e-test.mjs` (binário `build/linux-x64/eumt-lsp` vs `eui src/main.ex`)
+- **Descoberta:**
+  1. Performance E2E: `eumt-lsp` compilado via `euc` concluiu a suíte em **674 ms** (vs **1.655 ms** no `eui`, ~2,4× mais rápido).
+  2. O binário `euc` indexou `126` arquivos vs `146` no `eui` (porque `euc` não carrega `include/` do `eui` via `include_paths(0)` quando invocado fora do `eui`; futuro ajuste: inferir `eui_dir` a partir de `--eui`).
+  3. `@types/vscode` precisa ser fixado em `1.85.0` para casar com `engines.vscode: ^1.85.0` no `vsce package`.

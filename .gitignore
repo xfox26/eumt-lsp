@@ -20,6 +20,7 @@ build/
 .eup_cache/
 bin/
 editors/vscode/bin/
+editors/vscode/lib/
 
 # C / translator temp files
 init-.c
