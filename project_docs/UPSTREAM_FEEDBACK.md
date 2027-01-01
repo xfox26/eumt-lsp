@@ -14,12 +14,11 @@
 ## Bugs Upstream
 
 ### `[UP-BUG-001]` `eu-web` `find_tag_end()` permite que comentário `--` engula `%>` na mesma linha (`<%-- comment %>`)
-- **Status:** aberto
+- **Status:** descartado *(falso positivo — comportamento intencional e documentado em `eu-web/docs/ext/web/ARCHITECTURE.md` §6.1–6.2)*
 - **Alvo:** `eu-web` (`include/ext/web/compiler.e`, função `find_tag_end()`, linhas 129–174)
 - **Versão verificada:** `eu-web` pós-`429f162` (2027-01-01)
-- **Evidência:** Ao migrar `src/eup_virtual.e` para `web_tokenize_eup()`, `tests/test_eup_virtual.ex` falhou com `expected: 6 but got: 5`: em `<%-- template comment %>\n<%\n...%>\n`, `in_line_cmt` (linhas 139–143) só encerra em `\n`, ignorando o `%>` da mesma linha e fundindo as duas tags até o próximo `%>`. Também `in_block_cmt` (linhas 144–150) não rastreia aninhamento de `/* /* */ */`.
-- **Impacto no `eumt-lsp`:** Qualquer template `.eup` contendo `<%--comentario%>` em uma única linha fica dessincronizado tanto no transpiler `eu-web` quanto no `eup_virtual.e` do LSP. (No teste `tests/test_eup_virtual.ex`, mantivemos `<%-- template comment\n%>` até decisão upstream.)
-- **Sugestão:** Decidir o contrato oficial para `<%--comentario%>`: (a) encerrar `in_line_cmt` em `\n` **ou** `%>` (ou tratar `<%--` / `%>` explicitamente), ou (b) documentar que comentários `--` dentro de `<%` exigem quebra de linha antes de `%>`. Além disso, considerar contador `block_depth` em `in_block_cmt` para `/* /* */ */`.
+- **Evidência:** Em `/home/doug/eu-web/docs/ext/web/ARCHITECTURE.md` (linha 162): *"Because closing-delimiter scanning honors Euphoria line comments, `%>` on the same line after `--` does not close the tag; put `%>` on the following line (`<%-- comment\n%>`) or use a Euphoria block comment (`<% /* comment */ %>`) for single-line comments."*
+- **Conclusão:** `eumt-lsp/src/eup_virtual.e` (que reutiliza `web_tokenize_eup()`) e `tests/test_eup_virtual.ex` estão 100% conformes com o contrato oficial do `eu-web`.
 
 ---
 

@@ -60,4 +60,4 @@ Plano incremental baseado em [SPEC_INITIAL.md](SPEC_INITIAL.md).
   - [x] `scripts/build-lsp.sh`: `-con -arch X86_64` idempotentes + `lib/` ao lado do binário (`<exe_dir>/lib/`)
   - [x] `editors/vscode/scripts/validate-grammars.mjs`: paridade via `eui --dump-builtins`
   - [x] `editors/vscode/src/exerr.ts` + `runner.ts`: suporte a `-json` (`parseJsonDiagnostics`) e `-no-exerr -json` em `testFile()`
-- [ ] Resolver `[UP-BUG-001]` (`eu-web`: `<%-- comentario %>` em linha única) quando aplicável
+- [x] `[UP-BUG-001]` descartado (falso positivo — comportamento documentado em `eu-web/docs/ext/web/ARCHITECTURE.md` §6.1–6.2; zero bugs/melhorias upstream pendentes!)

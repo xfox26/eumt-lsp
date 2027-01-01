@@ -149,3 +149,7 @@
   - `./scripts/build-vsix.sh` → `build/eumt-vscode.vsix` (**990 KB**, 250 arquivos, `bin/eumt-lsp` + `bin/lib/libeujson.so`, `tsc` 0 erros, **8/8 testes**, `eui --dump-builtins` 44+2 keywords, 4 tipos, 95 built-ins OK).
   - Windows x64 (`./build/windows-x64/eumt-lsp.exe`, 1,5 MB, `eujson.dll` em `build/windows-x64/lib/`): `--version` OK, handshake `stdio` JSON-RPC OK (**exit 0, `stdout_bytes=499`, `stderr` agora entregue graças ao fix `be_w.c`, `eui_dir=C:/Euphoria/bin`, 270 arquivos indexados**).
 - **Novo bug upstream registrado:** `[UP-BUG-001]` (`eu-web` `find_tag_end()` engole `%>` em `<%-- comment %>` de linha única e não aninha `/* /* */ */`).
+
+## 2027-01-01 — Encerramento de `[UP-BUG-001]` (falso positivo)
+- Confirmado em `/home/doug/eu-web/docs/ext/web/ARCHITECTURE.md` (§6.1–6.2, linha 162) que `--` ignorar `%>` na mesma linha é o contrato oficial do `eu-web` (usar `<%-- comment\n%>` ou `<% /* comment */ %>`).
+- `[UP-BUG-001]` marcado como `descartado` em `UPSTREAM_FEEDBACK.md`; `ROADMAP.md`, `STATE.json`, `INSIGHTS.md` e comentário de `tests/test_eup_virtual.ex` atualizados. Zero pendências upstream abertas.

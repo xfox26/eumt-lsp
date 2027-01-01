@@ -92,4 +92,4 @@ Formato: `[INS-NNN] Título` — Data, Evidência (caminho/comando), Descoberta.
 - **Descoberta:**
   1. `eui -batch -test -no-exerr -json` emite JSON Lines em `stderr` com `{severity, kind, code, file, line, column, message, source_line, stack}`, zero `ex.err`, e resolve `-i` relativo contra o diretório do `-c eu.cfg`.
   2. `eu-json` `v0.1.4` faz lazy-load (`eumt-lsp --version` funciona sem `libeujson.so`) e busca `<exe_dir>/lib/` diretamente.
-  3. `eu-web` `web_tokenize_eup()` funciona bem para tags reais, porém `find_tag_end()` deixa `--` engolir `%>` na mesma linha (`[UP-BUG-001]`).
+  3. `eu-web` `web_tokenize_eup()` funciona bem para tags reais; o comportamento de `--` engolir `%>` na mesma linha é intencional e documentado em `/home/doug/eu-web/docs/ext/web/ARCHITECTURE.md` §6.1–6.2 (usar `<%-- comment\n%>` ou `<% /* comment */ %>`). `[UP-BUG-001]` descartado como falso positivo.
