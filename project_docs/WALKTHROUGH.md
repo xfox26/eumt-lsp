@@ -31,3 +31,19 @@
   2. Verificado em `/home/doug/threadEU/source/scanner.e` (linhas 626, 2210, 2271) que `namespace` e `as` são keywords contextuais (`[INS-006]`).
   3. Atualizados `AGENTS.md`, `README.md`, `.gitignore` e todos os documentos de `project_docs/` (`CONTEXT.md`, `STATE.json`, `ROADMAP.md`, `DECISIONS.md`, `BUGS.md`, `INSIGHTS.md`, `CHANGELOG.jsonl`).
 - **Pendências:** Nenhuma dúvida aberta. Próximo passo: Fase 1 (`editors/vscode/`).
+
+## 2027-01-01 — Fase 1 concluída: Gramáticas TextMate + Extensão Base (`editors/vscode/`)
+- **Arquivos criados em `editors/vscode/`:**
+  - `package.json`, `tsconfig.json`, `language-configuration.json`, `language-configuration-eup.json`, `.vscodeignore`, `README.md`, `LICENSE`
+  - `syntaxes/euphoriamt.tmLanguage.json` (`source.euphoriamt`)
+  - `syntaxes/euphoriamt-eup.tmLanguage.json` (`text.html.eup`)
+  - `syntaxes/euphoriamt-eup.injection.tmLanguage.json` (`text.html.eup.injection`)
+  - `snippets/euphoriamt.code-snippets`
+  - `scripts/validate-grammars.mjs` (validação via `vscode-textmate` + `vscode-oniguruma`)
+- **Validação executada:** `npm run validate`
+  - 8/8 arquivos JSON válidos.
+  - Paridade `threadEU/source/keylist.e`: 44 keywords, 4 tipos, 95 built-ins (0 faltando, 0 proibidos).
+  - Tokenização OK em casos de borda (`#`, `0x`, `0b`, `0t`, `0d`, `"""..."""`, `` `...` ``, `x"..."`, `b"..."`, `/* /* */ */`, `--**`, `namespace`/`as`, `ns:func()`, `<%--...%>`, `<%=`, `<%==`, `<%@ include`).
+  - Arquivos reais OK: `/home/doug/threadEU/include/std/try.e` (124 linhas) e `/home/doug/eu-web/demo/ext/web/simple-server/pages/index.eup` (34 linhas).
+  - Embedding em atributos HTML (`<a href="<%= url %>">`) OK via injection grammar (`[INS-008]`).
+- **Pendências:** Fase 2 (`src/runner.ts`, `src/exerr.ts` e testes unitários).

@@ -1,0 +1,442 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Euphoria MT",
+  "scopeName": "source.euphoriamt",
+  "fileTypes": [
+    "e",
+    "ex",
+    "exw",
+    "exu",
+    "eu"
+  ],
+  "patterns": [
+    {
+      "include": "#shebang"
+    },
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#declarations"
+    },
+    {
+      "include": "#include-directive"
+    },
+    {
+      "include": "#namespace-directive"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#types"
+    },
+    {
+      "include": "#namespace-access"
+    },
+    {
+      "include": "#builtins"
+    },
+    {
+      "include": "#routine-call"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#punctuation"
+    }
+  ],
+  "repository": {
+    "shebang": {
+      "match": "\\A#!.*$",
+      "name": "comment.line.number-sign.shebang.euphoriamt"
+    },
+    "comments": {
+      "patterns": [
+        {
+          "include": "#block-comment"
+        },
+        {
+          "name": "comment.line.double-dash.documentation.euphoriamt",
+          "match": "--\\*{2,}.*$"
+        },
+        {
+          "name": "comment.line.double-dash.euphoriamt",
+          "match": "--.*$"
+        }
+      ]
+    },
+    "block-comment": {
+      "name": "comment.block.euphoriamt",
+      "begin": "/\\*",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.comment.begin.euphoriamt"
+        }
+      },
+      "end": "\\*/",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.comment.end.euphoriamt"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#block-comment"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.triple.raw.euphoriamt",
+          "begin": "\"\"\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.euphoriamt"
+            }
+          },
+          "end": "\"\"\"",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.euphoriamt"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.raw.backtick.euphoriamt",
+          "begin": "`",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.euphoriamt"
+            }
+          },
+          "end": "`",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.euphoriamt"
+            }
+          }
+        },
+        {
+          "name": "string.quoted.double.hex.euphoriamt",
+          "begin": "\\bx\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.euphoriamt"
+            }
+          },
+          "end": "\"",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.euphoriamt"
+            }
+          },
+          "patterns": [
+            {
+              "name": "constant.numeric.hex.euphoriamt",
+              "match": "[0-9a-fA-F_]+"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.binary.euphoriamt",
+          "begin": "\\bb\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.euphoriamt"
+            }
+          },
+          "end": "\"",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.euphoriamt"
+            }
+          },
+          "patterns": [
+            {
+              "name": "constant.numeric.binary.euphoriamt",
+              "match": "[01_]+"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.euphoriamt",
+          "begin": "\"",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.euphoriamt"
+            }
+          },
+          "end": "\"|$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.euphoriamt"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#string-escapes"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.character.euphoriamt",
+          "begin": "'",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.begin.euphoriamt"
+            }
+          },
+          "end": "'|$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.euphoriamt"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#string-escapes"
+            }
+          ]
+        }
+      ]
+    },
+    "string-escapes": {
+      "patterns": [
+        {
+          "name": "constant.character.escape.euphoriamt",
+          "match": "\\\\(?:[nrtb\"'\\\\0eE]|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})"
+        },
+        {
+          "name": "invalid.illegal.unknown-escape.euphoriamt",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.euphoriamt",
+          "match": "(?:#|(?<![a-zA-Z0-9_])0[xX])[0-9a-fA-F][0-9a-fA-F_]*"
+        },
+        {
+          "name": "constant.numeric.binary.euphoriamt",
+          "match": "(?<![a-zA-Z0-9_])0[bB][01][01_]*"
+        },
+        {
+          "name": "constant.numeric.octal.euphoriamt",
+          "match": "(?<![a-zA-Z0-9_])0[tT][0-7][0-7_]*"
+        },
+        {
+          "name": "constant.numeric.decimal.explicit.euphoriamt",
+          "match": "(?<![a-zA-Z0-9_])0[dD][0-9][0-9_]*"
+        },
+        {
+          "name": "constant.numeric.float.euphoriamt",
+          "match": "(?<![a-zA-Z0-9_])(?:[0-9][0-9_]*\\.[0-9][0-9_]*(?:[eE][+-]?[0-9][0-9_]*)?|\\.[0-9][0-9_]*(?:[eE][+-]?[0-9][0-9_]*)?|[0-9][0-9_]*[eE][+-]?[0-9][0-9_]*)"
+        },
+        {
+          "name": "constant.numeric.integer.euphoriamt",
+          "match": "(?<![a-zA-Z0-9_])[0-9][0-9_]*"
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "\\b(procedure|function)\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "storage.type.function.euphoriamt"
+            },
+            "2": {
+              "name": "entity.name.function.euphoriamt"
+            }
+          }
+        },
+        {
+          "match": "\\b(type)\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "storage.type.type.euphoriamt"
+            },
+            "2": {
+              "name": "entity.name.type.euphoriamt"
+            }
+          }
+        }
+      ]
+    },
+    "include-directive": {
+      "match": "^\\s*(?:(public|export)\\s+)?(include)\\s+((?:\"[^\"]+\"|[^\\s\"-]+))(?:\\s+(as)\\s+([a-zA-Z_][a-zA-Z0-9_]*))?",
+      "captures": {
+        "1": {
+          "name": "storage.modifier.euphoriamt"
+        },
+        "2": {
+          "name": "keyword.control.import.euphoriamt"
+        },
+        "3": {
+          "name": "string.unquoted.include-path.euphoriamt"
+        },
+        "4": {
+          "name": "keyword.control.import.as.euphoriamt"
+        },
+        "5": {
+          "name": "entity.name.namespace.euphoriamt"
+        }
+      }
+    },
+    "namespace-directive": {
+      "match": "^\\s*(namespace)\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.other.namespace.euphoriamt"
+        },
+        "2": {
+          "name": "entity.name.namespace.euphoriamt"
+        }
+      }
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.directive.euphoriamt",
+          "match": "(?<!:)\\b(?:ifdef|elsifdef|elsedef|with|without|deprecate)\\b"
+        },
+        {
+          "name": "keyword.control.import.euphoriamt",
+          "match": "(?<!:)\\b(?:include|as)\\b"
+        },
+        {
+          "name": "keyword.control.flow.euphoriamt",
+          "match": "(?<!:)\\b(?:if|then|elsif|else|end|for|to|by|do|while|loop|until|entry|exit|break|continue|retry|return|switch|case|fallthru|label|goto)\\b"
+        },
+        {
+          "name": "storage.modifier.euphoriamt",
+          "match": "(?<!:)\\b(?:global|public|export|override)\\b"
+        },
+        {
+          "name": "storage.type.euphoriamt",
+          "match": "(?<!:)\\b(?:procedure|function|type|constant|enum|routine)\\b"
+        },
+        {
+          "name": "keyword.operator.logical.euphoriamt",
+          "match": "(?<!:)\\b(?:and|or|xor|not)\\b"
+        }
+      ]
+    },
+    "types": {
+      "name": "support.type.primitive.euphoriamt",
+      "match": "(?<!:)\\b(?:integer|atom|sequence|object)\\b"
+    },
+    "namespace-access": {
+      "patterns": [
+        {
+          "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)(:)([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()",
+          "captures": {
+            "1": {
+              "name": "entity.name.namespace.euphoriamt"
+            },
+            "2": {
+              "name": "punctuation.separator.namespace.euphoriamt"
+            },
+            "3": {
+              "name": "entity.name.function.call.euphoriamt"
+            }
+          }
+        },
+        {
+          "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)(:)([a-zA-Z_][a-zA-Z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "entity.name.namespace.euphoriamt"
+            },
+            "2": {
+              "name": "punctuation.separator.namespace.euphoriamt"
+            },
+            "3": {
+              "name": "variable.other.member.euphoriamt"
+            }
+          }
+        }
+      ]
+    },
+    "builtins": {
+      "name": "support.function.builtin.euphoriamt",
+      "match": "(?<!:)\\b(?:abort|and_bits|append|arctan|c_func|c_proc|call|call_func|call_proc|clear_screen|close|command_line|compare|cos|date|delete|delete_routine|equal|find|find_from|floor|get_key|getc|getenv|gets|hash|head|include_paths|insert|length|log|machine_func|machine_proc|match|match_from|mem_copy|mem_set|not_bits|open|option_switches|or_bits|peek|peek2s|peek2u|peek4s|peek4u|peek8s|peek8u|peek_longs|peek_longu|peek_pointer|peek_string|peeks|platform|poke|poke2|poke4|poke8|poke_long|poke_pointer|position|power|prepend|print|printf|profile|puts|rand|remainder|remove|repeat|replace|routine_id|sin|sizeof|splice|sprintf|sqrt|system|system_exec|tail|tan|task_clock_start|task_clock_stop|task_create|task_list|task_schedule|task_self|task_status|task_suspend|task_yield|time|trace|warning|xor_bits)\\b"
+    },
+    "routine-call": {
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()",
+      "captures": {
+        "1": {
+          "name": "entity.name.function.call.euphoriamt"
+        }
+      }
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "constant.language.slice-end.euphoriamt",
+          "match": "\\$"
+        },
+        {
+          "name": "keyword.operator.assignment.compound.euphoriamt",
+          "match": "\\+=|-=|\\*=|/=|&="
+        },
+        {
+          "name": "keyword.operator.comparison.euphoriamt",
+          "match": "!=|<=|>=|<|>|="
+        },
+        {
+          "name": "keyword.operator.arithmetic.euphoriamt",
+          "match": "\\+|-|\\*|/|&|\\?"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.section.sequence.begin.euphoriamt",
+          "match": "\\{"
+        },
+        {
+          "name": "punctuation.section.sequence.end.euphoriamt",
+          "match": "\\}"
+        },
+        {
+          "name": "punctuation.section.subscript.begin.euphoriamt",
+          "match": "\\["
+        },
+        {
+          "name": "punctuation.section.subscript.end.euphoriamt",
+          "match": "\\]"
+        },
+        {
+          "name": "punctuation.section.parens.begin.euphoriamt",
+          "match": "\\("
+        },
+        {
+          "name": "punctuation.section.parens.end.euphoriamt",
+          "match": "\\)"
+        },
+        {
+          "name": "punctuation.separator.comma.euphoriamt",
+          "match": ","
+        },
+        {
+          "name": "punctuation.separator.slice.euphoriamt",
+          "match": "\\.\\."
+        }
+      ]
+    }
+  }
+}

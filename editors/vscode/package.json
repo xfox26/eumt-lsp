@@ -1,0 +1,196 @@
+{
+  "name": "eumt-vscode",
+  "displayName": "Euphoria MT",
+  "description": "Language support, syntax highlighting (.e/.ex/.eup), runner, ex.err diagnostics, and LSP integration for Threaded Euphoria (Euphoria MT) and OpenEuphoria 4.2.",
+  "version": "0.1.0",
+  "publisher": "xfox26",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xfox26/eumt-lsp.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Snippets"
+  ],
+  "keywords": [
+    "euphoria",
+    "threaded euphoria",
+    "openeuphoria",
+    "eumt",
+    "eup",
+    "eu-web",
+    "lsp"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:euphoriamt",
+    "onLanguage:euphoriamt-eup",
+    "onCommand:eumt.runFile",
+    "onCommand:eumt.runInTerminal",
+    "onCommand:eumt.testFile",
+    "onCommand:eumt.translateFile",
+    "onCommand:eumt.openLastExErr"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "euphoriamt",
+        "aliases": [
+          "Euphoria MT",
+          "Euphoria",
+          "OpenEuphoria",
+          "euphoriamt"
+        ],
+        "extensions": [
+          ".e",
+          ".ex",
+          ".exw",
+          ".exu",
+          ".eu"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "euphoriamt-eup",
+        "aliases": [
+          "Euphoria Web Page",
+          "EUP",
+          "eup"
+        ],
+        "extensions": [
+          ".eup"
+        ],
+        "configuration": "./language-configuration-eup.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "euphoriamt",
+        "scopeName": "source.euphoriamt",
+        "path": "./syntaxes/euphoriamt.tmLanguage.json"
+      },
+      {
+        "language": "euphoriamt-eup",
+        "scopeName": "text.html.eup",
+        "path": "./syntaxes/euphoriamt-eup.tmLanguage.json",
+        "embeddedLanguages": {
+          "source.euphoriamt": "euphoriamt",
+          "source.css": "css",
+          "source.js": "javascript"
+        }
+      },
+      {
+        "scopeName": "text.html.eup.injection",
+        "path": "./syntaxes/euphoriamt-eup.injection.tmLanguage.json",
+        "injectTo": [
+          "text.html.eup"
+        ],
+        "embeddedLanguages": {
+          "source.euphoriamt": "euphoriamt"
+        }
+      }
+    ],
+    "snippets": [
+      {
+        "language": "euphoriamt",
+        "path": "./snippets/euphoriamt.code-snippets"
+      },
+      {
+        "language": "euphoriamt-eup",
+        "path": "./snippets/euphoriamt.code-snippets"
+      }
+    ],
+    "commands": [
+      {
+        "command": "eumt.runFile",
+        "title": "Run Current File (eui)",
+        "category": "Euphoria MT"
+      },
+      {
+        "command": "eumt.runInTerminal",
+        "title": "Run Current File in Terminal",
+        "category": "Euphoria MT"
+      },
+      {
+        "command": "eumt.testFile",
+        "title": "Syntax Check Current File (eui -test)",
+        "category": "Euphoria MT"
+      },
+      {
+        "command": "eumt.translateFile",
+        "title": "Translate/Compile Current File (euc)",
+        "category": "Euphoria MT"
+      },
+      {
+        "command": "eumt.openLastExErr",
+        "title": "Open Last ex.err",
+        "category": "Euphoria MT"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "eumt.runFile",
+        "key": "f5",
+        "when": "editorTextFocus && editorLangId == euphoriamt"
+      },
+      {
+        "command": "eumt.runFile",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r",
+        "when": "editorTextFocus && editorLangId == euphoriamt"
+      }
+    ],
+    "configuration": {
+      "title": "Euphoria MT",
+      "properties": {
+        "eumt.executablePath": {
+          "type": "string",
+          "default": "eui",
+          "description": "Path to the Euphoria MT interpreter executable (eui)."
+        },
+        "eumt.compilerPath": {
+          "type": "string",
+          "default": "euc",
+          "description": "Path to the Euphoria MT translator/compiler executable (euc)."
+        },
+        "eumt.lspPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the eumt-lsp executable. If empty, falls back to bundled bin/ or running main.ex with eui."
+        },
+        "eumt.euCfgPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional explicit path to an eu.cfg configuration file."
+        },
+        "eumt.autoOpenExErr": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically open the file and line where a runtime/parse error occurred when ex.err is produced."
+        },
+        "eumt.cleanExErrBeforeRun": {
+          "type": "boolean",
+          "default": true,
+          "description": "Remove any existing ex.err in the working directory before running eui."
+        },
+        "eumt.diagnosticsOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run live syntax diagnostics via eui -test when saving Euphoria files."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "validate": "node ./scripts/validate-grammars.mjs"
+  },
+  "devDependencies": {
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
+  }
+}

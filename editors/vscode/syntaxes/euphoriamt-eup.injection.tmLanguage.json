@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Euphoria Web Page (.eup) Injection",
+  "scopeName": "text.html.eup.injection",
+  "injectionSelector": "L:text.html.eup - (meta.embedded.block.euphoriamt-eup, meta.embedded.expression.escaped.euphoriamt-eup, meta.embedded.expression.raw.euphoriamt-eup, meta.embedded.directive.euphoriamt-eup)",
+  "patterns": [
+    {
+      "include": "text.html.eup#eup-tags"
+    }
+  ]
+}

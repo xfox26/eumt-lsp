@@ -12,11 +12,11 @@ Plano incremental baseado em [SPEC_INITIAL.md](SPEC_INITIAL.md).
 - [x] Confirmar todos os pontos em aberto (`[ADR-003]`, `[ADR-005]`–`[ADR-009]`)
 
 ## Fase 1 — Gramáticas TextMate + Extensão Base (`editors/vscode/`)
-- [ ] `package.json`, `tsconfig.json`, `language-configuration.json`
-- [ ] `syntaxes/euphoriamt.tmLanguage.json` (`source.euphoriamt`)
-- [ ] `syntaxes/euphoriamt-eup.tmLanguage.json` (`text.html.eup`)
-- [ ] `snippets/euphoriamt.code-snippets`
-- [ ] Validar highlight em arquivos reais (`.e`, `.ex` com threads/`std/try.e`, `.eup` do `eu-web`)
+- [x] `package.json`, `tsconfig.json`, `language-configuration.json`, `language-configuration-eup.json`, `.vscodeignore`, `README.md`, `LICENSE`
+- [x] `syntaxes/euphoriamt.tmLanguage.json` (`source.euphoriamt` — paridade 100% com `keylist.e`: 44 keywords, 4 tipos, 95 built-ins)
+- [x] `syntaxes/euphoriamt-eup.tmLanguage.json` (`text.html.eup`) + `syntaxes/euphoriamt-eup.injection.tmLanguage.json` (suporte a `<%= ... %>` dentro de atributos HTML)
+- [x] `snippets/euphoriamt.code-snippets` (`proc`, `func`, `type`, `try` via `std/try.e`, `thread`, `chan`, `eup`, `eup=`, `eup==`, `eupinc`)
+- [x] Validar JSON e tokenização real via Oniguruma (`scripts/validate-grammars.mjs` contra `std/try.e`, `eu-web/.../index.eup` e casos de borda)
 
 ## Fase 2 — Runner + Parser de `ex.err` (`editors/vscode/`)
 - [ ] `src/runner.ts` (`eui`, terminal integrado, `eui -test`, `euc`, abrir último `ex.err`)

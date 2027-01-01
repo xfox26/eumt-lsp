@@ -33,3 +33,13 @@ Formato: `[INS-NNN] Título` — Data, Evidência (caminho/comando), Descoberta.
 - **Data:** 2027-01-01
 - **Evidência:** `/home/doug/threadEU/source/scanner.e` (linhas 626, 2210, 2271)
 - **Descoberta:** Embora não estejam em `keylist.e`, `namespace` (declaração de módulo) e `as` (cláusula de `include foo.e as ns`) são reconhecidas contextualmente pelo scanner/parser. Incluir ambas na gramática TextMate (com escopo contextual quando apropriado) e no `lexer.e`/`parser.e`.
+
+### `[INS-007]` Literais string/numéricos reais em `threadEU/source/scanner.e`
+- **Data:** 2027-01-01
+- **Evidência:** `/home/doug/threadEU/source/scanner.e` (linhas 147, 1000–1015, 1159–1188, 1566–1575, 2104)
+- **Descoberta:** Além de `#`/`0x`/`0b`/`0t`, o scanner suporta `0d` decimal explícito, separador `_`, strings raw `"""..."""` e `` `...` ``, e strings de bytes `x"..."` e `b"..."`. Já coberto em `euphoriamt.tmLanguage.json` e deve ser suportado também em `src/lexer.e` na Fase 3.
+
+### `[INS-008]` Injection grammar necessária para `<%= ... %>` dentro de atributos HTML em `.eup`
+- **Data:** 2027-01-01
+- **Evidência:** `editors/vscode/scripts/validate-grammars.mjs` (teste em `<a href="<%= url %>">`)
+- **Descoberta:** Sem uma injection grammar (`injectTo: ["text.html.eup"]`), o escopo de string `"..."` de `text.html.basic` captura `<%= url %>` antes das regras principais de `text.html.eup`. Resolvido com `syntaxes/euphoriamt-eup.injection.tmLanguage.json` e verificado via `vscode-textmate` + `vscode-oniguruma`.

@@ -2,7 +2,7 @@
   "project": "eumt-lsp",
   "repository": "https://github.com/xfox26/eumt-lsp",
   "default_branch": "master",
-  "current_phase": "Fase 0 concluída — pronto para Fase 1 (editors/vscode/)",
+  "current_phase": "Fase 1 concluída — pronto para Fase 2 (runner.ts + exerr.ts)",
   "license": "MIT",
   "layout": "Option C (flattened LSP root: eu.cfg, src/, tests/ + editors/vscode/)",
   "last_updated": "2027-01-01",
@@ -39,5 +39,5 @@
     "license": "MIT — Copyright (c) 2027 Douglas Pereira ([ADR-009])."
   },
   "open_questions": [],
-  "next_action": "Apresentar plano curto dos arquivos da Fase 1 (editors/vscode/) e iniciar implementação após aval."
+  "next_action": "Iniciar Fase 2: implementar runner.ts, exerr.ts e testes unitários de parse de ex.err em editors/vscode/."
 }

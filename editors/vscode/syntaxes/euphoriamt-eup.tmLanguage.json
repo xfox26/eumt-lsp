@@ -1,0 +1,123 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Euphoria Web Page (.eup)",
+  "scopeName": "text.html.eup",
+  "fileTypes": [
+    "eup"
+  ],
+  "patterns": [
+    {
+      "include": "#eup-tags"
+    },
+    {
+      "include": "text.html.basic"
+    }
+  ],
+  "repository": {
+    "eup-tags": {
+      "patterns": [
+        {
+          "include": "#eup-directive"
+        },
+        {
+          "include": "#eup-expression-raw"
+        },
+        {
+          "include": "#eup-expression-escaped"
+        },
+        {
+          "include": "#eup-code-block"
+        }
+      ]
+    },
+    "eup-directive": {
+      "name": "meta.embedded.directive.euphoriamt-eup",
+      "begin": "<%@",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.eup"
+        }
+      },
+      "end": "%>",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.eup"
+        }
+      },
+      "patterns": [
+        {
+          "name": "keyword.control.import.euphoriamt",
+          "match": "\\binclude\\b"
+        },
+        {
+          "name": "string.quoted.double.euphoriamt",
+          "begin": "\"",
+          "end": "\""
+        }
+      ]
+    },
+    "eup-expression-raw": {
+      "name": "meta.embedded.expression.raw.euphoriamt-eup",
+      "contentName": "source.euphoriamt",
+      "begin": "<%==",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.eup"
+        }
+      },
+      "end": "%>",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.eup"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.euphoriamt"
+        }
+      ]
+    },
+    "eup-expression-escaped": {
+      "name": "meta.embedded.expression.escaped.euphoriamt-eup",
+      "contentName": "source.euphoriamt",
+      "begin": "<%=",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.eup"
+        }
+      },
+      "end": "%>",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.eup"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.euphoriamt"
+        }
+      ]
+    },
+    "eup-code-block": {
+      "name": "meta.embedded.block.euphoriamt-eup",
+      "contentName": "source.euphoriamt",
+      "begin": "<%",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.eup"
+        }
+      },
+      "end": "%>",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.eup"
+        }
+      },
+      "patterns": [
+        {
+          "include": "source.euphoriamt"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "Procedure": {
+    "prefix": "proc",
+    "scope": "source.euphoriamt,text.html.eup",
+    "body": [
+      "${1|public ,export ,global ,|}procedure ${2:name}(${3:args})",
+      "\t$0",
+      "end procedure"
+    ],
+    "description": "Euphoria MT procedure declaration"
+  },
+  "Function": {
+    "prefix": "func",
+    "scope": "source.euphoriamt,text.html.eup",
+    "body": [
+      "${1|public ,export ,global ,|}function ${2:name}(${3:args})",
+      "\t$0",
+      "\treturn ${4:0}",
+      "end function"
+    ],
+    "description": "Euphoria MT function declaration"
+  },
+  "Type": {
+    "prefix": "type",
+    "scope": "source.euphoriamt,text.html.eup",
+    "body": [
+      "${1|public ,export ,global ,|}type ${2:name}(object x)",
+      "\treturn ${3:integer(x)}",
+      "end type"
+    ],
+    "description": "Euphoria MT custom type declaration"
+  },
+  "Try Call (std/try.e)": {
+    "prefix": "try",
+    "scope": "source.euphoriamt,text.html.eup",
+    "body": [
+      "sequence ${1:res} = try:try_call(routine_id(\"${2:target}\"), {${3}})",
+      "if ${1:res}[1] = try:TRY_OK then",
+      "\t$0",
+      "else",
+      "\t-- Error message in ${1:res}[2]",
+      "end if"
+    ],
+    "description": "Isolated error handling using std/try.e (try_call)"
+  },
+  "Thread Create & Join": {
+    "prefix": "thread",
+    "scope": "source.euphoriamt,text.html.eup",
+    "body": [
+      "atom ${1:tid} = thread_create(routine_id(\"${2:worker}\"), {${3}}, 1)",
+      "sequence ${4:res} = thread_join(${1:tid})",
+      "$0"
+    ],
+    "description": "Create and join an OS thread using std/thread.e"
+  },
+  "Channel Create": {
+    "prefix": "chan",
+    "scope": "source.euphoriamt,text.html.eup",
+    "body": [
+      "atom ${1:ch} = chan_create(${2:0})",
+      "chan_send(${1:ch}, ${3:value})",
+      "object ${4:msg} = chan_recv(${1:ch})",
+      "$0"
+    ],
+    "description": "Create, send, and receive on a thread channel (std/thread.e)"
+  },
+  "EUP Code Block": {
+    "prefix": "eup",
+    "scope": "text.html.eup",
+    "body": [
+      "<%",
+      "\t$0",
+      "%>"
+    ],
+    "description": "Euphoria Web Page code block (<% ... %>)"
+  },
+  "EUP Escaped Expression": {
+    "prefix": "eup=",
+    "scope": "text.html.eup",
+    "body": [
+      "<%= $1 %>$0"
+    ],
+    "description": "Euphoria Web Page HTML-escaped expression (<%= ... %>)"
+  },
+  "EUP Raw Expression": {
+    "prefix": "eup==",
+    "scope": "text.html.eup",
+    "body": [
+      "<%== $1 %>$0"
+    ],
+    "description": "Euphoria Web Page raw unescaped expression (<%== ... %>)"
+  },
+  "EUP Include Directive": {
+    "prefix": "eupinc",
+    "scope": "text.html.eup",
+    "body": [
+      "<%@ include \"${1:partials/header.eup}\" %>$0"
+    ],
+    "description": "Euphoria Web Page static include directive (<%@ include \"...\" %>)"
+  }
+}
