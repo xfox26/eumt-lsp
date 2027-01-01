@@ -46,6 +46,10 @@ public function is_keyword(sequence word)
 	return find(word, KEYWORDS) > 0
 end function
 
+public function all_keywords()
+	return KEYWORDS
+end function
+
 function is_alpha(integer c)
 	return (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or c = '_'
 end function

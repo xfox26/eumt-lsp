@@ -37,13 +37,15 @@ Plano incremental baseado em [SPEC_INITIAL.md](SPEC_INITIAL.md).
 - [x] Suíte `tests/` (`test_rpc.ex`, `test_lexer_parser.ex`, `test_eup_virtual.ex`) — **3/3 passando em `eutest`** + smoke test real stdio JSON-RPC
 
 ## Fase 4 — Provedores LSP + Indexação Multi-Thread
-- [ ] `src/workspace_index.e` (worker thread dedicada + snapshot seguro via channel/`shared_freeze()`)
-- [ ] `src/providers/completion.e` (built-ins + includes + namespaces `:` + local)
-- [ ] `src/providers/signature.e` (`signatureHelp` com chamadas aninhadas e `activeParameter`)
-- [ ] `src/providers/hover.e` (assinatura + docblock `--**` + arquivo de origem)
-- [ ] `src/providers/navigation.e` (`definition`, `references`, `documentSymbol`)
-- [ ] `src/providers/diagnostics.e` (`eui -test` em thread separada com debounce/timeout)
-- [ ] Integrar cliente LSP em `editors/vscode/src/extension.ts`
+- [x] `src/workspace_index.e` (worker OS thread via `std/thread.e` + channel com sequências puras, zero `std/map.e`)
+- [x] `src/providers/common.e` (extração de palavra/`ns:`, `active_routine_at`, resolução `public include` 1 nível)
+- [x] `src/providers/completion.e` (built-ins + keywords + locals + imports + `ns:` + guard `.eup`)
+- [x] `src/providers/signature.e` (`signatureHelp` com chamadas aninhadas e `activeParameter`)
+- [x] `src/providers/hover.e` (assinatura `euphoriamt` + docblock `--**` + arquivo de origem)
+- [x] `src/providers/navigation.e` (`definition` em símbolos/includes/`.eup`, `references`, `documentSymbol`)
+- [x] `src/providers/diagnostics.e` (`eui -batch -test` em worker thread isolado em temp dir + mutex no `stdout`)
+- [x] Integrar `vscode-languageclient` em `editors/vscode/src/extension.ts` (com fallback `lspPath` → `bin/` → `eui src/main.ex`)
+- [x] Validar `eutest` (**4/4**), teste E2E real `stdio` (9 mensagens + `publishDiagnostics` assíncrono, 144 arquivos indexados) e `editors/vscode` (`compile`, `test`, `validate`)
 
 ## Fase 5 — Empacotamento e Testes End-to-End
 - [ ] Scripts de build para compilar `eumt-lsp` via `euc` (Windows + Linux, `-j2`, `USE_CCACHE=1`)

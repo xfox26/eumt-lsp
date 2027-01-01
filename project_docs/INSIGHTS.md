@@ -69,3 +69,11 @@ Formato: `[INS-NNN] Título` — Data, Evidência (caminho/comando), Descoberta.
   1. `entry` é keyword (`keylist.e`), não pode ser nome de variável.
   2. Euphoria não permite subscript direto no retorno de chamada (`fn()[1]`).
   3. Expressões `and`/`or` em inicialização de variáveis **não** fazem short-circuit (apenas em `if`/`elsif`/`while`).
+
+### `[INS-013]` `eui -batch -test` cria `ex.err` no `cwd`; `shutdown` deve chamar `thread_join_all()`
+- **Data:** 2027-01-01
+- **Evidência:** E2E Fase 4 (`src/providers/diagnostics.e` e `src/main.ex`)
+- **Descoberta:**
+  1. Mesmo com `-test`, `eui` grava `ex.err` no diretório de trabalho atual quando há erro de sintaxe. Para não poluir o workspace do usuário, `diagnostics.e` executa `eui -batch -test` dentro de um diretório temporário isolado e remove `ex.err`/`out.txt` ao terminar.
+  2. Chamar `thread_join_all()` no handler de `shutdown` evita o aviso `[threaded_euphoria WARNING] Main thread exited while N worker thread(s) were still RUNNING!` e garante que diagnósticos/snapshots em voo concluam com `exit 0`.
+  3. `label` é palavra reservada (`keylist.e`) e `constant` não é permitido dentro de funções.

@@ -87,3 +87,24 @@
   - Smoke test real `stdio` JSON-RPC (`initialize` → `initialized` → `didOpen` → `hover` → `shutdown` → `exit`) → **exit 0, stderr 0 bytes, PASSED**.
 - **Feedback upstream adicionado:** `[UP-IMP-004]` (`std/io.e:set_binary_mode`).
 - **Pendências:** Fase 4 (indexação multi-thread, provedores LSP e integração no VS Code).
+
+## 2027-01-01 — Fase 4 concluída: Indexação multi-thread, provedores LSP e `vscode-languageclient`
+- **Arquivos criados/alterados:**
+  - `src/rpc.e`: adicionados `mutex`es `g_stdout_mtx` e `g_log_mtx` (`rpc:init_locks()`) para escrita thread-safe em `stdout` e logs.
+  - `src/lexer.e`: exportada `all_keywords()`.
+  - `src/workspace_index.e`: worker OS thread (`std/thread.e`) publicando snapshots em sequências puras via channel (`chan_send` / `chan_try_recv`).
+  - `src/providers/common.e`: helpers compartilhados (`word_at`, `active_routine_at`, `resolve_imports` seguindo 1 nível de `public include`).
+  - `src/providers/completion.e`, `signature.e`, `hover.e`, `navigation.e`, `diagnostics.e`.
+  - `src/main.ex`: ciclo completo com todos os provedores, `--eui <path>`, `widx:poll_updates()`, `prov_diag:check_async()` e `thread_join_all()` no `shutdown`.
+  - `tests/test_providers.ex`.
+  - `editors/vscode/src/extension.ts` + dependência `vscode-languageclient`.
+- **Correções durante validação:**
+  - `completion.e` / `signature.e` / `test_providers.ex`: renomeado parâmetro `label` → `lbl`/`sig_lbl`/`target_lbl` (keyword).
+  - `diagnostics.e`: hoisted `CHECKABLE_EXTS` para nível de módulo, trocado `system_exec` por `system` (redirecionamento shell), e isolado `eui -batch -test` em diretório temporário (`[UP-IMP-005]`).
+  - `main.ex`: corrigido `end function` → `end procedure` em `remove_document` e adicionado `thread_join_all()` no `shutdown` (`[INS-013]`).
+- **Validação executada:**
+  - `eui -batch -test src/main.ex` → **syntax OK**.
+  - `eutest -verbose tests/test_rpc.ex tests/test_lexer_parser.ex tests/test_eup_virtual.ex tests/test_providers.ex` → **4/4 files, 100% success**.
+  - E2E real `stdio` JSON-RPC → **exit 0, stderr 0 bytes, 9 msgs, 2 `publishDiagnostics` assíncronos, 144 arquivos indexados em background**.
+  - `editors/vscode`: `npm run compile` (0 erros), `npm test` (7/7), `npm run validate` (OK).
+- **Pendências:** Fase 5 (build `euc` Linux/Windows, empacotamento `.vsix` e validação E2E com binário compilado).

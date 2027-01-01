@@ -49,3 +49,11 @@
 - **Evidência:** `src/rpc.e` (`init_stdio_binary()` precisa chamar `open_dll("msvcrt.dll")` + `_setmode(fd, #8000)` no Windows).
 - **Impacto no `eumt-lsp`:** Todo protocolo binário sobre `stdio` (LSP, DAP, MCP, CLI pipes) no Windows depende de `_setmode` manual.
 - **Sugestão:** Adicionar `std/io.e:set_binary_mode(integer fn)` (no-op em POSIX, `_setmode(_fileno, _O_BINARY)` em Windows).
+
+### `[UP-IMP-005]` `eui -test` gera `ex.err` no `cwd` (adicionar flag `--no-exerr` / suprimir em `-test`)
+- **Status:** aberto
+- **Alvo:** `threaded_euphoria` (core)
+- **Versão verificada:** `v4.2.0-threaded.11` (`7c2fce3`, 2026-12-29)
+- **Evidência:** `cd /tmp/eumt_dtest && eui -batch -test bad.ex > out.txt 2>&1` gravou `/tmp/eumt_dtest/ex.err` (215 bytes).
+- **Impacto no `eumt-lsp`:** Exige workaround em `src/providers/diagnostics.e` rodando `eui -batch -test` dentro de um diretório temporário isolado para evitar poluir o repositório do usuário com `ex.err` a cada salvamento/abertura.
+- **Sugestão:** Suprimir criação de `ex.err` quando `-test` for passado (ou adicionar flag `-no-exerr` / `-batch-quiet`).

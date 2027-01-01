@@ -2,7 +2,7 @@
 
 Ambiente oficial de desenvolvimento para **Threaded Euphoria** (`threaded_euphoria` v4.2.0-threaded.x, com compatibilidade para OpenEuphoria 4.2 vanilla).
 
-> **Status:** Fase 3 concluída (core `eumt-lsp` em Euphoria MT + suíte `eutest` + smoke test stdio JSON-RPC) — pronto para Fase 4 (indexação multi-thread, provedores LSP e integração no VS Code).
+> **Status:** Fase 4 concluída (indexação multi-thread, 5 provedores LSP, `publishDiagnostics` assíncrono e `vscode-languageclient` integrados) — pronto para Fase 5 (build `euc`, empacotamento `.vsix` e testes end-to-end finais).
 
 ## Estrutura Atual (Monorepo — Opção C)
 
@@ -12,10 +12,11 @@ eumt-lsp/
 ├── LICENSE             # Licença MIT
 ├── project_docs/       # Documentação de controle (inclui UPSTREAM_FEEDBACK.md)
 ├── eu.cfg              # Configuração do servidor LSP (`-i src`)
-├── src/                # Core LSP 3.17 em Euphoria MT (Fase 3 concluída; provedores na Fase 4)
-├── tests/              # Suíte `eutest` (3/3 passando)
+├── src/                # Servidor LSP 3.17 multi-thread em Euphoria MT (Fases 3–4 concluídas)
+│   └── providers/      # completion, signature, hover, navigation, diagnostics
+├── tests/              # Suíte `eutest` (4/4 passando)
 └── editors/
-    └── vscode/         # Extensão VS Code / VSCodium / Antigravity / Cursor (Fases 1–2 concluídas)
+    └── vscode/         # Extensão VS Code com TextMate, runner, ex.err e LanguageClient
 ```
 
 ## Documentação de Controle

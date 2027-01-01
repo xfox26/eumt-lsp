@@ -10,10 +10,25 @@ include std/io.e
 include std/text.e
 include std/convert.e
 include std/dll.e
+include std/thread.e
 include json_adapter.e
 
 integer g_log_fn = -1
 integer g_binary_initialized = 0
+atom g_stdout_mtx = 0
+atom g_log_mtx = 0
+
+--**
+-- Initialize mutexes protecting `stdout` (fd 1) and log file writes across threads.
+-- Call from the main thread before spawning worker threads (`[EINS-006]` snapshot).
+public procedure init_locks()
+	if g_stdout_mtx = 0 then
+		g_stdout_mtx = mutex_create()
+	end if
+	if g_log_mtx = 0 then
+		g_log_mtx = mutex_create()
+	end if
+end procedure
 
 --**
 -- Open a log file path for appending diagnostic logs. Returns 1 on success.
@@ -46,12 +61,18 @@ end procedure
 -- Write a diagnostic line to the log file (if configured) or `stderr`.
 -- Never touches `stdout`.
 public procedure log_msg(sequence msg)
+	if g_log_mtx != 0 then
+		mutex_lock(g_log_mtx)
+	end if
 	integer fn = 2
 	if g_log_fn >= 0 then
 		fn = g_log_fn
 	end if
 	puts(fn, "[eumt-lsp] " & msg & "\n")
 	flush(fn)
+	if g_log_mtx != 0 then
+		mutex_unlock(g_log_mtx)
+	end if
 end procedure
 
 --**
@@ -192,8 +213,14 @@ end function
 -- Write a framed JSON-RPC message to file handle `fn` and flush.
 public procedure write_message_to_fn(integer fn, sequence json_bytes)
 	sequence framed = frame_message(json_bytes)
+	if fn = 1 and g_stdout_mtx != 0 then
+		mutex_lock(g_stdout_mtx)
+	end if
 	puts(fn, framed)
 	flush(fn)
+	if fn = 1 and g_stdout_mtx != 0 then
+		mutex_unlock(g_stdout_mtx)
+	end if
 end procedure
 
 --**
