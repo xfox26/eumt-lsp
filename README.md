@@ -2,7 +2,7 @@
 
 Ambiente oficial de desenvolvimento para **Threaded Euphoria** (`threaded_euphoria` v4.2.0-threaded.x, com compatibilidade para OpenEuphoria 4.2 vanilla).
 
-> **Status:** Fase 1 concluída (`editors/vscode/` gramáticas TextMate, snippets e validação Oniguruma) — pronto para Fase 2 (`runner.ts` + `exerr.ts`).
+> **Status:** Fase 2 concluída (`editors/vscode/` runner + parser de `ex.err` + testes unitários) — pronto para Fase 3 (core `eumt-lsp` na raiz).
 
 ## Estrutura Atual (Monorepo — Opção C)
 
@@ -10,12 +10,12 @@ Ambiente oficial de desenvolvimento para **Threaded Euphoria** (`threaded_euphor
 eumt-lsp/
 ├── AGENTS.md           # Regras permanentes e protocolo para agentes de IA
 ├── LICENSE             # Licença MIT
-├── project_docs/       # Documentação de controle (contexto, estado, decisões, bugs, walkthrough)
+├── project_docs/       # Documentação de controle (inclui UPSTREAM_FEEDBACK.md)
 ├── eu.cfg              # Configuração do servidor LSP (a criar na Fase 3)
 ├── src/                # Servidor LSP 3.17 multi-thread em Euphoria MT (a criar nas Fases 3–4)
 ├── tests/              # Suíte de testes do servidor LSP (a criar na Fase 3)
 └── editors/
-    └── vscode/         # Extensão VS Code / VSCodium / Antigravity / Cursor (Fase 1 concluída)
+    └── vscode/         # Extensão VS Code / VSCodium / Antigravity / Cursor (Fases 1–2 concluídas)
 ```
 
 ## Documentação de Controle

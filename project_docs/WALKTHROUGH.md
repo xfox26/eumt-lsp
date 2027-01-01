@@ -47,3 +47,18 @@
   - Arquivos reais OK: `/home/doug/threadEU/include/std/try.e` (124 linhas) e `/home/doug/eu-web/demo/ext/web/simple-server/pages/index.eup` (34 linhas).
   - Embedding em atributos HTML (`<a href="<%= url %>">`) OK via injection grammar (`[INS-008]`).
 - **Pendências:** Fase 2 (`src/runner.ts`, `src/exerr.ts` e testes unitários).
+
+## 2027-01-01 — Fase 2 concluída: Runner, parser de `ex.err` e `UPSTREAM_FEEDBACK.md`
+- **Ações realizadas:**
+  1. Criado `project_docs/UPSTREAM_FEEDBACK.md` e atualizados `AGENTS.md` e `project_docs/README.md` com a regra obrigatória de registrar bugs (`[UP-BUG-NNN]`) e melhorias (`[UP-IMP-NNN]`) para `threaded_euphoria` core e libs do bundle (registrados `[UP-IMP-001]`–`[UP-IMP-003]`).
+  2. Verificado formato real de `ex.err` (runtime multi-arquivo e `type_check failure`), `eui -test` (`<0135>::` + caret) e `eui -batch` no Linux (`[INS-010]`).
+  3. Implementados em `editors/vscode/`:
+     - `src/exerr.ts` (parser puro sem dependência de `vscode`, suportando Windows `C:\`/`C:/`/UNC, Linux `/`, paths relativos, códigos `<NNNN>::`, warnings e call stack completo).
+     - `src/runner.ts` (`runFile`, `runInTerminal`, `testFile`, `translateFile`, `openLastExErr`, `DiagnosticCollection("eumt-exerr")`, `relatedInformation` para call stack e abertura automática do arquivo do erro).
+     - `src/extension.ts` (ativação e registro dos 5 comandos).
+     - `test/exerr.test.ts` (7 casos cobrindo saídas reais e cross-platform).
+- **Validação executada:**
+  - `npm run compile` (`tsc -p ./`) → 0 erros (após adicionar `"types": ["node"]`, `[INS-009]`).
+  - `npm test` (`node --test ./test/*.test.ts`) → **7/7 passing** (6.4 ms).
+  - `npm run validate` → **OK** (8 JSONs, paridade `keylist.e`, tokenização real `.e`/`.eup` + injection).
+- **Pendências:** Fase 3 (core `eumt-lsp` em Euphoria MT na raiz).

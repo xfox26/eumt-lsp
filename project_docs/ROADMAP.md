@@ -19,9 +19,11 @@ Plano incremental baseado em [SPEC_INITIAL.md](SPEC_INITIAL.md).
 - [x] Validar JSON e tokenização real via Oniguruma (`scripts/validate-grammars.mjs` contra `std/try.e`, `eu-web/.../index.eup` e casos de borda)
 
 ## Fase 2 — Runner + Parser de `ex.err` (`editors/vscode/`)
-- [ ] `src/runner.ts` (`eui`, terminal integrado, `eui -test`, `euc`, abrir último `ex.err`)
-- [ ] `src/exerr.ts` (parser Windows + Linux + call stack + `DiagnosticCollection("eumt-exerr")` + salto automático)
-- [ ] Testes unitários com exemplos reais de `ex.err` (Windows `C:\`, Linux `/`, include com múltiplos níveis)
+- [x] `src/runner.ts` (`eui -batch`, terminal integrado, `eui -test`, `euc`, abrir último `ex.err`, `DiagnosticCollection("eumt-exerr")`, salto automático ao erro)
+- [x] `src/exerr.ts` (parser puro Windows `C:\`/`C:/` + UNC + Linux `/` + relativos + `<NNNN>::` + caret coluna + call stack)
+- [x] `src/extension.ts` (registro dos 5 comandos e disposables; pronto para cliente LSP na Fase 4)
+- [x] `test/exerr.test.ts` (7/7 testes cobrindo `ex.err` real Linux/threadEU, `eui -test`, Windows `C:\`, `D:/`, relativos e warnings)
+- [x] Criar `project_docs/UPSTREAM_FEEDBACK.md` para rastrear bugs e melhorias upstream (`threaded_euphoria` core + libs do bundle)
 
 ## Fase 3 — Core `eumt-lsp` (Transporte JSON-RPC + Lexer/Parser + `eu.cfg`)
 - [ ] `eu.cfg` e `src/main.ex` (`--stdio`, `--log`, `--version`)

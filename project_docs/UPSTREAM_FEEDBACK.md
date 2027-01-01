@@ -1,0 +1,43 @@
+# UPSTREAM_FEEDBACK — Bugs e Melhorias para Repos Upstream
+
+> Registro dedicado de bugs e oportunidades de melhoria encontrados durante o desenvolvimento do **`eumt-lsp`** que pertencem ao **`threaded_euphoria` (core)** ou às **libs do bundle (`eu-json`, `eu-web`, `eu-sqlite`, etc.)**, prontos para envio aos respectivos agentes/repositórios.
+
+## Convenções
+
+- `[UP-BUG-NNN]` — Bug upstream (comportamento incorreto, crash, divergência de contrato, vazamento, etc.).
+- `[UP-IMP-NNN]` — Melhoria upstream (nova flag/API, otimização de performance, ergonomia para LSP/IDE, documentação).
+- **Status:** `aberto` | `enviado` | `corrigido` | `descartado`.
+- Sempre incluir: **Alvo** (repo/lib), **Versão verificada**, **Evidência** (comando/arquivo/linha), **Impacto no `eumt-lsp`** e **Sugestão**.
+
+---
+
+## Bugs Upstream
+
+*(Nenhum bug upstream confirmado até o momento.)*
+
+---
+
+## Melhorias Upstream
+
+### `[UP-IMP-001]` Flag opcional de saída estruturada (JSON) em `eui -test` e dump de erro
+- **Status:** aberto
+- **Alvo:** `threaded_euphoria` (core)
+- **Versão verificada:** `v4.2.0-threaded.11` (`7c2fce3`, 2026-12-29)
+- **Evidência:** Saída atual de `eui -test` e `ex.err` (verificada na Fase 2 em `editors/vscode/src/exerr.ts`).
+- **Impacto no `eumt-lsp`:** Hoje `exerr.ts` e `diagnostics.e` dependem de parsing regex sobre texto humano (`<file>:<line>`, `<NNNN>::`, caret `^`, `... called from ...`). Uma saída JSON estruturada opcional (ex.: `eui -test --json` ou `EX_ERR_JSON=1`) eliminaria ambiguidades com caminhos contendo `:`, mensagens multilinha e colunas exatas.
+- **Sugestão:** Emitir `{severity, code, file, line, column, message, stack:[...]}` em JSON Lines quando habilitado.
+
+### `[UP-IMP-002]` Manifesto/comando para exportar keywords e built-ins do runtime (`eui --dump-builtins`)
+- **Status:** aberto
+- **Alvo:** `threaded_euphoria` (core)
+- **Versão verificada:** `v4.2.0-threaded.11` (`7c2fce3`, 2026-12-29)
+- **Evidência:** `/home/doug/threadEU/source/keylist.e` (44 keywords, 4 tipos, 95 built-ins; `namespace` e `as` contextuais em `scanner.e`).
+- **Impacto no `eumt-lsp`:** Permite sincronizar automaticamente `syntaxes/euphoriamt.tmLanguage.json` e `src/builtins_db.e` com novas versões do `threaded_euphoria` sem scripts acoplados ao layout interno de `source/keylist.e`.
+- **Sugestão:** Script de release ou flag em `eui` que exporta JSON com `{keywords, contextual_keywords, types, builtins}` incluindo aridade e argumentos padrão (`K_DEF_ARGS`).
+
+### `[UP-IMP-003]` Expor/documentar contrato oficial das tags `.eup` (e helper de AST/mapa de spans)
+- **Status:** aberto
+- **Alvo:** `eu-web`
+- **Versão verificada:** `/home/doug/eu-web/include/ext/web/compiler.e` (2027-01-01)
+- **Evidência:** Tags reais (`<%`, `<%=`, `<%==`, `<%@ include %>`) divergiram da spec inicial do `eumt-lsp` (`[DIFF-001]`).
+- **Impacto no `eumt-lsp`:** Um helper reutilizável em `eu-web` (ou spec curta em `docs/`) para tokenizar/listar spans de tags `.eup` com `(start_offset, end_offset, kind, line, col)` evitaria duplicar a lógica de parsing entre `eu-web` e `eumt-lsp/src/eup_virtual.e` e garantiria paridade em evoluções futuras.

@@ -43,3 +43,16 @@ Formato: `[INS-NNN] Título` — Data, Evidência (caminho/comando), Descoberta.
 - **Data:** 2027-01-01
 - **Evidência:** `editors/vscode/scripts/validate-grammars.mjs` (teste em `<a href="<%= url %>">`)
 - **Descoberta:** Sem uma injection grammar (`injectTo: ["text.html.eup"]`), o escopo de string `"..."` de `text.html.basic` captura `<%= url %>` antes das regras principais de `text.html.eup`. Resolvido com `syntaxes/euphoriamt-eup.injection.tmLanguage.json` e verificado via `vscode-textmate` + `vscode-oniguruma`.
+
+### `[INS-009]` TypeScript 6 exige `"types": ["node"]` explícito em `tsconfig.json`
+- **Data:** 2027-01-01
+- **Evidência:** `tsc -p ./` em `editors/vscode/` (erro `TS2591: Cannot find name 'node:path'`)
+- **Descoberta:** A versão mais recente do TypeScript instalada via npm não inclui `@types/node` automaticamente sem `"types": ["node"]` em `compilerOptions`. Adicionado em `editors/vscode/tsconfig.json`.
+
+### `[INS-010]` Formato real de erro do `eui -batch` / `eui -test` / `ex.err`
+- **Data:** 2027-01-01
+- **Evidência:** Capturas reais de `eui` `v4.2.0-threaded.11` (`7c2fce3`) em `editors/vscode/test/exerr.test.ts`
+- **Descoberta:**
+  - Erros de parse (`eui -test`): `<file>:<line>\n<NNNN>:: <msg>\n<source_line>\n   ^` (caret indica coluna 1-based).
+  - Erros de runtime (`ex.err` / stderr): `<file>:<line> [in (function|procedure|type) <routine>()]\n<msg>\n[    arg = val]\n\n... called from <file>:<line> ...`.
+  - `eui -batch` funciona nativamente no Linux e no Windows (evita trava `"Press Enter"` no Windows em caso de erro).

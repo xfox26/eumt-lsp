@@ -187,9 +187,15 @@
     }
   },
   "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "node --test ./test/*.test.ts",
     "validate": "node ./scripts/validate-grammars.mjs"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/vscode": "^1.150.0",
+    "typescript": "^7.1.2",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.4.1"
   }

@@ -29,6 +29,7 @@ Toda mudança relevante, bug encontrado, decisão arquitetural ou validação DE
 - **`project_docs/STATE.json`** — Snapshot estruturado atualizado ao concluir cada etapa/fase.
 - **`project_docs/ROADMAP.md`** — Marcar checkboxes à medida que os itens forem validados.
 - **`project_docs/CHANGELOG.jsonl`** — Log JSON Lines *append-only* sincronizado com os commits.
+- **`project_docs/UPSTREAM_FEEDBACK.md`** — **OBRIGATÓRIO:** registrar qualquer **bug upstream** (`[UP-BUG-NNN]`) ou **melhoria upstream** (`[UP-IMP-NNN]` — novas adições, APIs, performance, ergonomia para tooling) encontrado no `threaded_euphoria` core ou nas libs do bundle (`eu-json`, `eu-web`, `eu-sqlite`, etc.), pronto para repasse ao agente responsável.
 
 ## 4. Regras de Git & Commits
 
