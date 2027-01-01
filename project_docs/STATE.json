@@ -1,0 +1,43 @@
+{
+  "project": "eumt-lsp",
+  "repository": "https://github.com/xfox26/eumt-lsp",
+  "default_branch": "master",
+  "current_phase": "Fase 0 — Preparação e Alinhamento",
+  "last_updated": "2027-01-01",
+  "environment": {
+    "os": "linux (WSL2)",
+    "euphoria_runtime": "Threaded Euphoria Interpreter v4.2.0-threaded.11 release (7c2fce3, 2026-12-29)",
+    "eui_path": "/home/doug/.local/bin/eui",
+    "euc_path": "/home/doug/.local/bin/euc",
+    "bundle_ext_libs": [
+      "audio",
+      "crypto",
+      "eulibcurl",
+      "image",
+      "json",
+      "lvgl",
+      "mqtt",
+      "sqlite",
+      "web"
+    ],
+    "node_available": false,
+    "npm_available": false,
+    "gh_user": "xfox26",
+    "gh_authenticated": true
+  },
+  "blockers": [
+    {
+      "id": "RISK-001",
+      "summary": "Node.js/npm/vsce não encontrados no WSL2 (nem em C:\\Program Files\\nodejs); necessários para compilar TypeScript e empacotar .vsix em eumt-vscode/"
+    }
+  ],
+  "open_questions": [
+    "Layout do monorepo: manter eumt-lsp/ e eumt-vscode/ dentro da raiz do repo eumt-lsp/ (recomendado)?",
+    "Tags .eup: seguir o eu-web real (<%, <%=, <%==, <%@ include \"...\" %>) em vez de <%- / <%# da spec, ou suportar ambos na gramática?",
+    "Keywords: remover try/catch/finally/throw (não existem em threadEU/source/keylist.e) e usar apenas as keywords reais + std/try.e?",
+    "Dependência JSON no eumt-lsp: usar ext/json (eu-json) direto, ou parser/serializer JSON puro em Euphoria para zero dependência de DLL/SO?",
+    "Node.js: instalar via nvm no WSL2 para Fase 1/2 (TypeScript/esbuild/vsce), ou já existe em outro caminho?",
+    "Licença: confirmar MIT (Douglas Pereira) e visibilidade pública do repositório xfox26/eumt-lsp."
+  ],
+  "next_action": "Aguardar confirmação do usuário sobre open_questions antes de iniciar a Fase 1."
+}

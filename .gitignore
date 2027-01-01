@@ -1,0 +1,33 @@
+# Node / VS Code extension
+node_modules/
+out/
+dist/
+*.vsix
+.vscode-test/
+
+# Euphoria / builds / runtime artifacts
+ex.err
+*.err
+*.log
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.exe
+*.il
+build/
+.eup_cache/
+eumt-lsp/bin/
+eumt-vscode/bin/
+
+# C / translator temp files
+init-.c
+main-.c
+*.c.bak
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*~
+*.swp
