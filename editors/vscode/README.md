@@ -1,6 +1,6 @@
 # Euphoria MT for VS Code
 
-Official language support for **Threaded Euphoria (Euphoria MT)** and **OpenEuphoria 4.2**, powered by the multi-threaded [`eumt-lsp`](https://github.com/xfox26/eumt-lsp) language server.
+Official language support for **Euphoria MT** and **OpenEuphoria 4.2**, powered by the multi-threaded [`eumt-lsp`](https://github.com/xfox26/eumt-lsp) language server.
 
 Works on **VS Code**, **VSCodium**, **Antigravity**, and **Cursor**.
 
@@ -23,7 +23,7 @@ Works on **VS Code**, **VSCodium**, **Antigravity**, and **Cursor**.
 
 ## Requirements
 
-- **Threaded Euphoria** (`eui` / `euc` `v4.2.0-threaded.11+`) or OpenEuphoria 4.2 available on `PATH` (or configured via `eumt.executablePath` / `eumt.compilerPath`).
+- **Euphoria MT** (`eui` / `euc` `1.0.0+`) or OpenEuphoria 4.2 available on `PATH` (or configured via `eumt.executablePath` / `eumt.compilerPath`).
 - The native `eumt-lsp` binary and its `lib/` folder (`libeujson.so` / `eujson.dll`) are bundled automatically in platform-specific `.vsix` releases.
 
 ## Settings

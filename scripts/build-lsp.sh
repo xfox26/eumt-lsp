@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build `eumt-lsp` using Threaded Euphoria's translator (`euc`).
+# Build `eumt-lsp` using Euphoria MT's translator (`euc`).
 # Respects WSL2 memory limits (-j2) and USE_CCACHE=1.
 #
 # Uses upstream [UP-IMP-006] (`<exe_dir>/lib/` lookup in eu-json loader.e) and
@@ -43,7 +43,7 @@ echo "Building eumt-lsp for ${PLATFORM} (USE_CCACHE=${USE_CCACHE}, -j2)..."
 case "${PLATFORM}" in
   linux-x64)
     OUT_BIN="${OUT_DIR}/eumt-lsp"
-    EUJSON_LIB="${EUJSON_LIB:-/home/doug/.local/opt/threaded-euphoria-4.2.0-linux-x64/lib/libeujson.so}"
+    EUJSON_LIB="${EUJSON_LIB:-/home/doug/.local/opt/euphoriamt-4.2.0-linux-x64/lib/libeujson.so}"
     if [[ ! -f "${EUJSON_LIB}" ]]; then
       EUJSON_LIB="/home/doug/eu-json/lib/libeujson.so"
     fi

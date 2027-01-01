@@ -1,6 +1,6 @@
 # eumt-lsp
 
-Ambiente oficial de desenvolvimento para **Threaded Euphoria** (`threaded_euphoria` v4.2.0-threaded.x, com compatibilidade para OpenEuphoria 4.2 vanilla).
+Ambiente oficial de desenvolvimento para **Euphoria MT** (`EuphoriaMT` 1.0.0, com compatibilidade para OpenEuphoria 4.2 vanilla).
 
 > **Status:** **Fases 0–5 concluídas** — binários nativos `linux-x64` (864 KB) e `windows-x64` (1,5 MB) compilados e validados, `.vsix` empacotado (964 KB), 8 itens de feedback upstream registrados em [UPSTREAM_FEEDBACK.md](project_docs/UPSTREAM_FEEDBACK.md).
 

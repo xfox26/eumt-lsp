@@ -5,7 +5,7 @@
 ## 1. Missão do Projeto
 
 - **Repositório:** `https://github.com/xfox26/eumt-lsp` (branch padrão: `master`).
-- **Objetivo:** Arquitetar e implementar o ambiente oficial de desenvolvimento para **Threaded Euphoria** (`threaded_euphoria` v4.2.0-threaded.x, com compatibilidade para OpenEuphoria 4.2 vanilla), em monorepo com raiz achatada (Opção C, `[ADR-008]`):
+- **Objetivo:** Arquitetar e implementar o ambiente oficial de desenvolvimento para **Euphoria MT** (`EuphoriaMT` 1.0.0, com compatibilidade para OpenEuphoria 4.2 vanilla), em monorepo com raiz achatada (Opção C, `[ADR-008]`):
   1. **Raiz (`eu.cfg`, `src/`, `tests/`)** — Core Language Server Protocol (LSP 3.17) multi-thread escrito em **Euphoria MT** (neutro de OS, reaproveitável em VS Code, Neovim, Zed, Helix, etc.).
   2. **`editors/vscode/`** — Extensão leve em **TypeScript** para VS Code / VSCodium / Antigravity / Cursor (gramáticas TextMate, client LSP, runner `eui`/`euc` e captura automática de `ex.err`).
 - **Especificação original:** [project_docs/SPEC_INITIAL.md](project_docs/SPEC_INITIAL.md).
@@ -29,7 +29,7 @@ Toda mudança relevante, bug encontrado, decisão arquitetural ou validação DE
 - **`project_docs/STATE.json`** — Snapshot estruturado atualizado ao concluir cada etapa/fase.
 - **`project_docs/ROADMAP.md`** — Marcar checkboxes à medida que os itens forem validados.
 - **`project_docs/CHANGELOG.jsonl`** — Log JSON Lines *append-only* sincronizado com os commits.
-- **`project_docs/UPSTREAM_FEEDBACK.md`** — **OBRIGATÓRIO:** registrar qualquer **bug upstream** (`[UP-BUG-NNN]`) ou **melhoria upstream** (`[UP-IMP-NNN]` — novas adições, APIs, performance, ergonomia para tooling) encontrado no `threaded_euphoria` core ou nas libs do bundle (`eu-json`, `eu-web`, `eu-sqlite`, etc.), pronto para repasse ao agente responsável.
+- **`project_docs/UPSTREAM_FEEDBACK.md`** — **OBRIGATÓRIO:** registrar qualquer **bug upstream** (`[UP-BUG-NNN]`) ou **melhoria upstream** (`[UP-IMP-NNN]` — novas adições, APIs, performance, ergonomia para tooling) encontrado no `EuphoriaMT` core ou nas libs do bundle (`eu-json`, `eu-web`, `eu-sqlite`, etc.), pronto para repasse ao agente responsável.
 
 ## 4. Regras de Git & Commits
 
@@ -44,7 +44,7 @@ Toda mudança relevante, bug encontrado, decisão arquitetural ou validação DE
 - **WSL2:** respeitar limite de ~3.8 GiB RAM + 1 GiB swap — usar `-j2` e `USE_CCACHE=1` em builds C / `euc`.
 - **Windows `.exe` sob WSL2 interop:** sempre passar `-batch </dev/null` e usar caminhos relativos (sem `/` inicial).
 - **LSP I/O binário estrito:** `Content-Length` conta **bytes** (não caracteres), separador `\r\n\r\n`. Nunca escrever logs em `stdout` (apenas `stderr` ou `--log <path>`). No Windows, garantir `stdin`/`stdout` em modo binário (`_setmode`).
-- **Threaded Euphoria:**
+- **Euphoria MT:**
   - Não usar `{} = func(...)` (suporta descarte direto de retorno).
   - Não passar bytes `\0` em `sprintf("%s", ...)` (concatenar com `&`).
   - Não retornar handles `std/map.e` entre threads (`thread_create` / `try_call`).

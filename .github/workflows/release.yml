@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  EUMT_RELEASE_TAG: v4.2.0-threaded.12
+  EUMT_RELEASE_TAG: v1.0.0
 
 jobs:
   build-vsix:
@@ -34,29 +34,29 @@ jobs:
           cache: npm
           cache-dependency-path: editors/vscode/package-lock.json
 
-      - name: Install Threaded Euphoria bundle (Linux)
+      - name: Install Euphoria MT bundle (Linux)
         if: runner.os == 'Linux'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/eu-bundle "$HOME/.local/opt/threaded-euphoria"
-          gh release download "${{ env.EUMT_RELEASE_TAG }}" --repo xfox26/threaded_euphoria \
-            --pattern 'threaded-euphoria-bundle-4.2.0-linux-x64-*.tar.gz' \
+          mkdir -p /tmp/eu-bundle "$HOME/.local/opt/euphoriamt"
+          gh release download "${{ env.EUMT_RELEASE_TAG }}" --repo xfox26/EuphoriaMT \
+            --pattern 'euphoriamt-bundle-1.0.0-linux-x64-*.tar.gz' \
             --dir /tmp/eu-bundle
-          tar -xzf /tmp/eu-bundle/threaded-euphoria-bundle-4.2.0-linux-x64-*.tar.gz \
-            --strip-components=1 -C "$HOME/.local/opt/threaded-euphoria"
-          echo "$HOME/.local/opt/threaded-euphoria/bin" >> "$GITHUB_PATH"
-          echo "EUJSON_LIB=$HOME/.local/opt/threaded-euphoria/lib/libeujson.so" >> "$GITHUB_ENV"
+          tar -xzf /tmp/eu-bundle/euphoriamt-bundle-1.0.0-linux-x64-*.tar.gz \
+            --strip-components=1 -C "$HOME/.local/opt/euphoriamt"
+          echo "$HOME/.local/opt/euphoriamt/bin" >> "$GITHUB_PATH"
+          echo "EUJSON_LIB=$HOME/.local/opt/euphoriamt/lib/libeujson.so" >> "$GITHUB_ENV"
 
-      - name: Install Threaded Euphoria bundle (Windows)
+      - name: Install Euphoria MT bundle (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\eu-bundle", "$env:RUNNER_TEMP\eu" | Out-Null
-          gh release download "$env:EUMT_RELEASE_TAG" --repo xfox26/threaded_euphoria `
-            --pattern 'threaded-euphoria-bundle-4.2.0-windows-x64-*.zip' `
+          gh release download "$env:EUMT_RELEASE_TAG" --repo xfox26/EuphoriaMT `
+            --pattern 'euphoriamt-bundle-1.0.0-windows-x64-*.zip' `
             --dir "$env:RUNNER_TEMP\eu-bundle"
           $zip = Get-ChildItem "$env:RUNNER_TEMP\eu-bundle\*.zip" | Select-Object -First 1
           Expand-Archive -Path $zip.FullName -DestinationPath "$env:RUNNER_TEMP\eu-raw" -Force

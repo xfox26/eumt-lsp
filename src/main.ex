@@ -1,5 +1,5 @@
 --**
--- Entrypoint for `eumt-lsp` — Language Server Protocol 3.17 server for Threaded Euphoria.
+-- Entrypoint for `eumt-lsp` — Language Server Protocol 3.17 server for Euphoria MT.
 --
 -- CLI options:
 --   --stdio         Communicate over stdin/stdout (default)
