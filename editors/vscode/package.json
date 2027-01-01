@@ -3,7 +3,7 @@
   "displayName": "Euphoria MT",
   "description": "Language support, syntax highlighting (.e/.ex/.eup), runner, ex.err diagnostics, and LSP integration for Threaded Euphoria (Euphoria MT) and OpenEuphoria 4.2.",
   "version": "0.1.0",
-  "publisher": "xfox26",
+  "publisher": "EuphoriaMT",
   "icon": "images/icon.png",
   "license": "MIT",
   "homepage": "https://github.com/xfox26/eumt-lsp",
