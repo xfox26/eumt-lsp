@@ -62,3 +62,28 @@
   - `npm test` (`node --test ./test/*.test.ts`) → **7/7 passing** (6.4 ms).
   - `npm run validate` → **OK** (8 JSONs, paridade `keylist.e`, tokenização real `.e`/`.eup` + injection).
 - **Pendências:** Fase 3 (core `eumt-lsp` em Euphoria MT na raiz).
+
+## 2027-01-01 — Fase 3 concluída: Core `eumt-lsp` em Euphoria MT
+- **Arquivos criados na raiz (Opção C):**
+  - `eu.cfg` (`-i src`)
+  - `src/json_adapter.e` (Layer 2 typed do `eu-json`, zero `std/map.e`, `[ADR-003]`, `[INS-011]`)
+  - `src/uri.e` (POSIX, Windows `C:\`/UNC, `%20`, `c%3A/`, `path_key`)
+  - `src/rpc.e` (`Content-Length` em bytes, `\r\n\r\n`, `_setmode` no Windows, JSON-RPC 2.0, log apenas em `stderr`/`--log`)
+  - `src/config.e` (`eu.cfg`, seções `[all]`/`[interpret]`/`[translate]`/`[windows]`/`[unix]`/`[linux]`, `EUINC`, `resolve_include`)
+  - `src/eup_virtual.e` (`<%`, `<%=`, `<%==`, `<%@ include %>`, comprimento/linha/coluna 1:1)
+  - `src/lexer.e` e `src/parser.e` (docblocks `--**`, comentários aninhados, todos os literais, params com default/namespace, variáveis locais, recuperação em código incompleto)
+  - `src/builtins_db.e` (4 tipos + 95 built-ins = 99 entradas, paridade total com `keylist.e`)
+  - `src/main.ex` (CLI `--stdio`/`--log`/`--cfg`/`--version` e loop LSP)
+  - `tests/test_rpc.ex`, `tests/test_lexer_parser.ex`, `tests/test_eup_virtual.ex`
+- **Correções durante validação:**
+  - `src/uri.e`: removido subscript direto em retorno de função (`[INS-012]`).
+  - `src/main.ex`: renomeada variável `entry` → `doc_entry` (keyword).
+  - `src/parser.e`: substituído `or` em inicialização de `at_stmt_start` por `if/elsif` (short-circuit).
+  - `tests/test_rpc.ex` / `test_lexer_parser.ex`: `test_assert` → `test_true`.
+- **Validação executada:**
+  - `eui -batch -test src/main.ex` → **syntax OK**.
+  - `eutest -verbose tests/test_rpc.ex tests/test_lexer_parser.ex tests/test_eup_virtual.ex` → **3/3 files, 100% success**.
+  - Checagem `keylist.e` parity → `kw=44 missKw=0 predef=100 missBi=0`.
+  - Smoke test real `stdio` JSON-RPC (`initialize` → `initialized` → `didOpen` → `hover` → `shutdown` → `exit`) → **exit 0, stderr 0 bytes, PASSED**.
+- **Feedback upstream adicionado:** `[UP-IMP-004]` (`std/io.e:set_binary_mode`).
+- **Pendências:** Fase 4 (indexação multi-thread, provedores LSP e integração no VS Code).

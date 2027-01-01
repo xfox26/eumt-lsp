@@ -26,15 +26,15 @@ Plano incremental baseado em [SPEC_INITIAL.md](SPEC_INITIAL.md).
 - [x] Criar `project_docs/UPSTREAM_FEEDBACK.md` para rastrear bugs e melhorias upstream (`threaded_euphoria` core + libs do bundle)
 
 ## Fase 3 — Core `eumt-lsp` (Transporte JSON-RPC + Lexer/Parser + `eu.cfg`)
-- [ ] `eu.cfg` e `src/main.ex` (`--stdio`, `--log`, `--version`)
-- [ ] `src/json_adapter.e` (wrapper modular sobre `ext/json/json.e`, `[ADR-003]`)
-- [ ] `src/rpc.e` (I/O binário estrito `Content-Length` em bytes, `\r\n\r\n`, JSON-RPC 2.0)
-- [ ] `src/uri.e` (`file:///` ↔ path nativo Windows e Linux)
-- [ ] `src/config.e` (`eu.cfg`, `EUINC`, seções `[all]`/`[interpret]`/`[translate]`/`[windows]`/`[unix]`/`[linux]`)
-- [ ] `src/eup_virtual.e` (máscara de blocos `.eup` preservando linha/coluna exatas; `<%`, `<%=`, `<%==`, `<%@ include %>`)
-- [ ] `src/lexer.e` e `src/parser.e` (símbolos, parâmetros com default, namespaces, includes, docblocks `--**`)
-- [ ] `src/builtins_db.e` (catálogo gerado/baseado em `threadEU/source/keylist.e` + docs)
-- [ ] Suíte `tests/` (`test_rpc.ex`, `test_lexer_parser.ex`, `test_eup_virtual.ex`)
+- [x] `eu.cfg` e `src/main.ex` (`--stdio`, `--log`, `--cfg`, `--version`, ciclo LSP completo)
+- [x] `src/json_adapter.e` (wrapper modular sobre `ext/json/json.e` Layer 2 typed, zero `std/map.e`, `[ADR-003]`)
+- [x] `src/rpc.e` (I/O binário estrito `Content-Length` em bytes, `\r\n\r\n`, `_setmode` no Windows, JSON-RPC 2.0)
+- [x] `src/uri.e` (`file:///` ↔ path nativo Windows `C:\`/UNC e Linux `/`, RFC 3986 percent-encoding)
+- [x] `src/config.e` (`eu.cfg`, `EUINC`, seções `[all]`/`[interpret]`/`[translate]`/`[windows]`/`[unix]`/`[linux]`, `resolve_include`)
+- [x] `src/eup_virtual.e` (máscara `.eup` 1:1 preservando linha/coluna; `<%`, `<%=`, `<%==`, `<%@ include %>`)
+- [x] `src/lexer.e` e `src/parser.e` (literais completos, comentários aninhados, docblocks `--**`, namespaces, includes, parâmetros com default, variáveis locais e recuperação em código incompleto)
+- [x] `src/builtins_db.e` (99 entradas: 4 tipos + 95 built-ins com paridade total ao `threadEU/source/keylist.e`)
+- [x] Suíte `tests/` (`test_rpc.ex`, `test_lexer_parser.ex`, `test_eup_virtual.ex`) — **3/3 passando em `eutest`** + smoke test real stdio JSON-RPC
 
 ## Fase 4 — Provedores LSP + Indexação Multi-Thread
 - [ ] `src/workspace_index.e` (worker thread dedicada + snapshot seguro via channel/`shared_freeze()`)

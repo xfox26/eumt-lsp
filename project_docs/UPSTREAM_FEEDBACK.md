@@ -41,3 +41,11 @@
 - **Versão verificada:** `/home/doug/eu-web/include/ext/web/compiler.e` (2027-01-01)
 - **Evidência:** Tags reais (`<%`, `<%=`, `<%==`, `<%@ include %>`) divergiram da spec inicial do `eumt-lsp` (`[DIFF-001]`).
 - **Impacto no `eumt-lsp`:** Um helper reutilizável em `eu-web` (ou spec curta em `docs/`) para tokenizar/listar spans de tags `.eup` com `(start_offset, end_offset, kind, line, col)` evitaria duplicar a lógica de parsing entre `eu-web` e `eumt-lsp/src/eup_virtual.e` e garantiria paridade em evoluções futuras.
+
+### `[UP-IMP-004]` Helper portável de modo binário para `stdin`/`stdout` em `std/io.e`
+- **Status:** aberto
+- **Alvo:** `threaded_euphoria` (core / `std/io.e`)
+- **Versão verificada:** `v4.2.0-threaded.11` (`7c2fce3`, 2026-12-29)
+- **Evidência:** `src/rpc.e` (`init_stdio_binary()` precisa chamar `open_dll("msvcrt.dll")` + `_setmode(fd, #8000)` no Windows).
+- **Impacto no `eumt-lsp`:** Todo protocolo binário sobre `stdio` (LSP, DAP, MCP, CLI pipes) no Windows depende de `_setmode` manual.
+- **Sugestão:** Adicionar `std/io.e:set_binary_mode(integer fn)` (no-op em POSIX, `_setmode(_fileno, _O_BINARY)` em Windows).

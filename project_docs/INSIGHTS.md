@@ -56,3 +56,16 @@ Formato: `[INS-NNN] Título` — Data, Evidência (caminho/comando), Descoberta.
   - Erros de parse (`eui -test`): `<file>:<line>\n<NNNN>:: <msg>\n<source_line>\n   ^` (caret indica coluna 1-based).
   - Erros de runtime (`ex.err` / stderr): `<file>:<line> [in (function|procedure|type) <routine>()]\n<msg>\n[    arg = val]\n\n... called from <file>:<line> ...`.
   - `eui -batch` funciona nativamente no Linux e no Windows (evita trava `"Press Enter"` no Windows em caso de erro).
+
+### `[INS-011]` `eu-json` Layer 2 (`json_decode_typed` / `json_encode_typed`) ideal para LSP MT
+- **Data:** 2027-01-01
+- **Evidência:** `/home/doug/eu-json/include/ext/json/codec.e` e `src/json_adapter.e`
+- **Descoberta:** Layer 2 usa apenas sequências puras do Euphoria (zero handles `std/map.e`), sendo 100% segura para cruzar `thread_create()` / `chan_send()` / `shared_freeze()`. `ja:parse()` usa `json_parse` + `json_decode_val_typed` + `json_free` para distinguir `null` válido de erro de parse.
+
+### `[INS-012]` Pegadinhas Euphoria confirmadas na Fase 3 (`entry`, subscript em retorno, short-circuit)
+- **Data:** 2027-01-01
+- **Evidência:** `src/uri.e`, `src/main.ex`, `src/parser.e`
+- **Descoberta:**
+  1. `entry` é keyword (`keylist.e`), não pode ser nome de variável.
+  2. Euphoria não permite subscript direto no retorno de chamada (`fn()[1]`).
+  3. Expressões `and`/`or` em inicialização de variáveis **não** fazem short-circuit (apenas em `if`/`elsif`/`while`).
