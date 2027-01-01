@@ -49,5 +49,21 @@ Formato: `[ADR-NNN] Título` — Data, Status (`proposta` | `aceita` | `rejeitad
 - **Data:** 2027-01-01
 - **Status:** aceita
 - **Contexto:** `[RISK-001]` — Node.js/npm não estavam disponíveis no WSL2.
-- **Decisão:** Instalado `nvm v0.42.0` em `~/.nvm` com Node.js LTS `v26.15.1` (`npm 11.21.3`) como default. Pacotes de build (`typescript`, `@vscode/vsce`, etc.) devem ficar como `devDependencies` em `eumt-vscode/`.
+- **Decisão:** Instalado `nvm v0.42.0` em `~/.nvm` com Node.js LTS `v26.15.1` (`npm 11.21.3`) como default. Pacotes de build (`typescript`, `@vscode/vsce`, etc.) devem ficar como `devDependencies` em `editors/vscode/`.
 - **Consequências:** Zero uso de `sudo`, versões reproduzíveis e isoladas por usuário.
+
+### `[ADR-008]` Layout Opção C — raiz achatada (`src/`, `tests/`, `eu.cfg`) + `editors/vscode/`
+- **Data:** 2027-01-01
+- **Status:** aceita
+- **Contexto:** `[DIFF-003]` — evitar redundância `eumt-lsp/eumt-lsp/` mantendo monorepo atômico e compatibilidade total com VS Code Marketplace, Open VSX, Neovim, Zed e Helix.
+- **Decisão:** O servidor LSP vive diretamente na raiz (`eu.cfg`, `src/`, `tests/`), e a extensão VS Code vive em `editors/vscode/`. Mesmo padrão adotado por `rust-analyzer`, `clangd`, `zls` e `pyright`.
+- **Consequências:**
+  - Não atrapalha distribuição: `vsce package` / `vsce publish` / `ovsx publish` rodam dentro de `editors/vscode/` (empacotando apenas `editors/vscode/`, com `LICENSE` e `README.md` próprios ou copiados no script de build).
+  - Outros editores (Neovim/Zed/Helix) apontam direto para a raiz do repo/binário.
+  - Em builds empacotados por plataforma, o binário `eumt-lsp` compilado é copiado para `editors/vscode/bin/`.
+
+### `[ADR-009]` Licença MIT (`Copyright (c) 2027 Douglas Pereira`)
+- **Data:** 2027-01-01
+- **Status:** aceita
+- **Contexto:** Alinhamento com o ecossistema (`eu-web` é MIT; `threaded_euphoria` é estilo MIT/BSD) e máxima adoção em editores/Marketplaces.
+- **Decisão:** Adotar licença **MIT** no arquivo `/LICENSE` (e replicar em `editors/vscode/LICENSE` ao empacotar a extensão).

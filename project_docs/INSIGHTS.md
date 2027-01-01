@@ -28,3 +28,8 @@ Formato: `[INS-NNN] Título` — Data, Evidência (caminho/comando), Descoberta.
 - **Data:** 2027-01-01
 - **Evidência:** `/home/doug/.local/opt/threaded-euphoria-4.2.0-linux-x64/bin/eu.cfg`
 - **Descoberta:** `bin/eu.cfg` contém apenas `[translate] -arch X86_64 -gcc -con`. Os caminhos de `include`, `eudir` e `lib` são auto-resolvidos pelo binário (`[EINS-016]`). Em `eumt-lsp/src/config.e`, é importante inferir o `include/` relativo ao diretório pai do binário `eui` quando `eu.cfg` não listar `-i`.
+
+### `[INS-006]` `namespace` e `as` são keywords contextuais em `threadEU/source/scanner.e`
+- **Data:** 2027-01-01
+- **Evidência:** `/home/doug/threadEU/source/scanner.e` (linhas 626, 2210, 2271)
+- **Descoberta:** Embora não estejam em `keylist.e`, `namespace` (declaração de módulo) e `as` (cláusula de `include foo.e as ns`) são reconhecidas contextualmente pelo scanner/parser. Incluir ambas na gramática TextMate (com escopo contextual quando apropriado) e no `lexer.e`/`parser.e`.

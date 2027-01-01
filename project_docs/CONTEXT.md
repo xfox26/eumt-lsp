@@ -4,10 +4,10 @@
 
 ## 1. Visão Geral
 
-- **Monorepo:** `/home/doug/eumt-lsp` (remoto: `https://github.com/xfox26/eumt-lsp`, branch `master`).
+- **Monorepo (Opção C, `[ADR-008]`):** `/home/doug/eumt-lsp` (remoto: `https://github.com/xfox26/eumt-lsp`, branch `master`, licença MIT).
 - **Subprojetos planejados:**
-  - `eumt-lsp/` — Servidor LSP 3.17 multi-thread em **Euphoria MT** (`stdio` JSON-RPC 2.0).
-  - `eumt-vscode/` — Extensão leve em **TypeScript** para VS Code / VSCodium / Antigravity / Cursor.
+  - Raiz (`eu.cfg`, `src/`, `tests/`) — Servidor LSP 3.17 multi-thread em **Euphoria MT** (`stdio` JSON-RPC 2.0).
+  - `editors/vscode/` — Extensão leve em **TypeScript** para VS Code / VSCodium / Antigravity / Cursor.
 - **Idioma de resposta ao usuário:** Português.
 - **Identidade Git:** `Douglas Pereira <xfox26@gmail.com>`.
 
@@ -28,7 +28,7 @@
 - **Node.js / npm / npx:** instalados via `nvm v0.42.0` (`~/.nvm`):
   - Node `v26.15.1` (LTS, alias `default`), `npm v11.21.3`, `npx v11.21.3`.
   - Em shells não-interativos de agentes, carregar `export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh"` antes de rodar `node`/`npm`/`npx`.
-  - Dependências de build (`typescript`, `@vscode/vsce`, `vscode-languageclient`, etc.) serão instaladas localmente em `eumt-vscode/package.json` ao iniciar a Fase 1/2.
+  - Dependências de build (`typescript`, `@vscode/vsce`, `vscode-languageclient`, etc.) serão instaladas localmente em `editors/vscode/package.json` ao iniciar a Fase 1/2.
 
 ## 3. Pontos de Atenção do Ecossistema (`eu-ecosystem`)
 

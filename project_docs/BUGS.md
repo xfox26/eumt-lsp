@@ -31,12 +31,12 @@ Legenda: `[BUG-NNN]` (bug real) · `[RISK-NNN]` (risco/bloqueio) · `[DIFF-NNN]`
 - **Ação recomendada:** Usar exatamente `threadEU/source/keylist.e` como fonte de verdade (plus `namespace` — verificar em `scanner.e`) e snippets para `std/try.e` (`try_call`/`try_proc`).
 
 ### `[DIFF-003]` Nome do diretório raiz (`eumt-ide/` vs `eumt-lsp/`) e versão do runtime
-- **Status:** aberto (aguardando confirmação do usuário)
+- **Status:** resolvido (`[ADR-008]`) — Opção C (servidor na raiz, extensão em `editors/vscode/`)
 - **Descoberto em:** 2027-01-01
 - **Detalhes:**
   - `SPEC_INITIAL.md` ilustra o monorepo como `eumt-ide/` e cita `Euphoria MT 1.0.0`.
   - O workspace atual e o repositório GitHub são `eumt-lsp/`, e o runtime instalado localmente reporta `Threaded Euphoria Interpreter v4.2.0-threaded.11 release` (`7c2fce3`, 2026-12-29).
-- **Ação recomendada:** Manter o monorepo na raiz de `/home/doug/eumt-lsp/` com `eumt-lsp/` e `eumt-vscode/` como subpastas.
+- **Decisão:** Adotada Opção C (`eu.cfg`, `src/`, `tests/` na raiz e `editors/vscode/` para a extensão VS Code).
 
 ### `[RISK-001]` Node.js / npm / vsce ausentes no ambiente WSL2
 - **Status:** resolvido (`[ADR-007]`) — instalados `nvm v0.42.0`, Node.js `v26.15.1` (LTS) e `npm 11.21.3` em `~/.nvm`

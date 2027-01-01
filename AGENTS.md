@@ -5,9 +5,9 @@
 ## 1. Missão do Projeto
 
 - **Repositório:** `https://github.com/xfox26/eumt-lsp` (branch padrão: `master`).
-- **Objetivo:** Arquitetar e implementar o ambiente oficial de desenvolvimento para **Threaded Euphoria** (`threaded_euphoria` v4.2.0-threaded.x, com compatibilidade para OpenEuphoria 4.2 vanilla), em monorepo desacoplado:
-  1. **`eumt-lsp/`** — Core Language Server Protocol (LSP 3.17) multi-thread escrito em **Euphoria MT** (neutro de OS, reaproveitável em VS Code, Neovim, Zed, Helix, etc.).
-  2. **`eumt-vscode/`** — Extensão leve em **TypeScript** para VS Code / VSCodium / Antigravity / Cursor (gramáticas TextMate, client LSP, runner `eui`/`euc` e captura automática de `ex.err`).
+- **Objetivo:** Arquitetar e implementar o ambiente oficial de desenvolvimento para **Threaded Euphoria** (`threaded_euphoria` v4.2.0-threaded.x, com compatibilidade para OpenEuphoria 4.2 vanilla), em monorepo com raiz achatada (Opção C, `[ADR-008]`):
+  1. **Raiz (`eu.cfg`, `src/`, `tests/`)** — Core Language Server Protocol (LSP 3.17) multi-thread escrito em **Euphoria MT** (neutro de OS, reaproveitável em VS Code, Neovim, Zed, Helix, etc.).
+  2. **`editors/vscode/`** — Extensão leve em **TypeScript** para VS Code / VSCodium / Antigravity / Cursor (gramáticas TextMate, client LSP, runner `eui`/`euc` e captura automática de `ex.err`).
 - **Especificação original:** [project_docs/SPEC_INITIAL.md](project_docs/SPEC_INITIAL.md).
 
 ## 2. Protocolo Obrigatório de Início de Sessão

@@ -18,8 +18,8 @@ ex.err
 *.il
 build/
 .eup_cache/
-eumt-lsp/bin/
-eumt-vscode/bin/
+bin/
+editors/vscode/bin/
 
 # C / translator temp files
 init-.c

@@ -24,3 +24,10 @@
   2. Instalados `nvm v0.42.0`, Node.js LTS `v26.15.1` e `npm 11.21.3` em `~/.nvm` (default alias `lts/*`). `[RISK-001]` resolvido.
   3. Atualizados `CONTEXT.md`, `STATE.json`, `DECISIONS.md`, `BUGS.md` e `CHANGELOG.jsonl`.
 - **Pendências:** Aguardar escolha do usuário sobre **layout do repositório/monorepo** e **licença**.
+
+## 2027-01-01 — Fase 0 concluída: Layout Opção C, Licença MIT e keywords contextuais
+- **Ações realizadas:**
+  1. Confirmados Opção C (`[ADR-008]`) e Licença MIT (`[ADR-009]`); criado `/home/doug/eumt-lsp/LICENSE`.
+  2. Verificado em `/home/doug/threadEU/source/scanner.e` (linhas 626, 2210, 2271) que `namespace` e `as` são keywords contextuais (`[INS-006]`).
+  3. Atualizados `AGENTS.md`, `README.md`, `.gitignore` e todos os documentos de `project_docs/` (`CONTEXT.md`, `STATE.json`, `ROADMAP.md`, `DECISIONS.md`, `BUGS.md`, `INSIGHTS.md`, `CHANGELOG.jsonl`).
+- **Pendências:** Nenhuma dúvida aberta. Próximo passo: Fase 1 (`editors/vscode/`).

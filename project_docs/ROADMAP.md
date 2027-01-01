@@ -5,32 +5,34 @@ Plano incremental baseado em [SPEC_INITIAL.md](SPEC_INITIAL.md).
 ## Fase 0 — Preparação e Alinhamento
 - [x] Ler especificação inicial (`D:\prompt_inicial_eumt_lsp_vscode.md`) e copiar para `project_docs/SPEC_INITIAL.md`
 - [x] Inspecionar ambiente local (`eui`, `euc`, `ext/`, `node`/`npm`, `gh`)
-- [x] Verificar consistência da spec contra `threadEU/source/keylist.e` e `eu-web/include/ext/web/compiler.e`
+- [x] Verificar consistência da spec contra `threadEU/source/keylist.e`, `scanner.e` e `eu-web/include/ext/web/compiler.e`
 - [x] Criar repositório GitHub `xfox26/eumt-lsp` e configurar `origin`
-- [x] Criar `AGENTS.md` (+ symlinks `CLAUDE.md`, `GEMINI.md`) e documentação de controle em `project_docs/`
-- [ ] Confirmar pontos em aberto (`STATE.json` → `open_questions`) com o usuário
+- [x] Criar `AGENTS.md` (+ symlinks `CLAUDE.md`, `GEMINI.md`), `LICENSE` (MIT) e documentação de controle em `project_docs/`
+- [x] Instalar Node.js LTS via `nvm` (`[ADR-007]`)
+- [x] Confirmar todos os pontos em aberto (`[ADR-003]`, `[ADR-005]`–`[ADR-009]`)
 
-## Fase 1 — Gramáticas TextMate + Extensão Base (`eumt-vscode/`)
+## Fase 1 — Gramáticas TextMate + Extensão Base (`editors/vscode/`)
 - [ ] `package.json`, `tsconfig.json`, `language-configuration.json`
 - [ ] `syntaxes/euphoriamt.tmLanguage.json` (`source.euphoriamt`)
 - [ ] `syntaxes/euphoriamt-eup.tmLanguage.json` (`text.html.eup`)
 - [ ] `snippets/euphoriamt.code-snippets`
 - [ ] Validar highlight em arquivos reais (`.e`, `.ex` com threads/`std/try.e`, `.eup` do `eu-web`)
 
-## Fase 2 — Runner + Parser de `ex.err` (`eumt-vscode/`)
+## Fase 2 — Runner + Parser de `ex.err` (`editors/vscode/`)
 - [ ] `src/runner.ts` (`eui`, terminal integrado, `eui -test`, `euc`, abrir último `ex.err`)
 - [ ] `src/exerr.ts` (parser Windows + Linux + call stack + `DiagnosticCollection("eumt-exerr")` + salto automático)
 - [ ] Testes unitários com exemplos reais de `ex.err` (Windows `C:\`, Linux `/`, include com múltiplos níveis)
 
 ## Fase 3 — Core `eumt-lsp` (Transporte JSON-RPC + Lexer/Parser + `eu.cfg`)
-- [ ] `eumt-lsp/eu.cfg` e `src/main.ex` (`--stdio`, `--log`, `--version`)
+- [ ] `eu.cfg` e `src/main.ex` (`--stdio`, `--log`, `--version`)
+- [ ] `src/json_adapter.e` (wrapper modular sobre `ext/json/json.e`, `[ADR-003]`)
 - [ ] `src/rpc.e` (I/O binário estrito `Content-Length` em bytes, `\r\n\r\n`, JSON-RPC 2.0)
 - [ ] `src/uri.e` (`file:///` ↔ path nativo Windows e Linux)
 - [ ] `src/config.e` (`eu.cfg`, `EUINC`, seções `[all]`/`[interpret]`/`[translate]`/`[windows]`/`[unix]`/`[linux]`)
-- [ ] `src/eup_virtual.e` (máscara de blocos `.eup` preservando linha/coluna exatas)
+- [ ] `src/eup_virtual.e` (máscara de blocos `.eup` preservando linha/coluna exatas; `<%`, `<%=`, `<%==`, `<%@ include %>`)
 - [ ] `src/lexer.e` e `src/parser.e` (símbolos, parâmetros com default, namespaces, includes, docblocks `--**`)
 - [ ] `src/builtins_db.e` (catálogo gerado/baseado em `threadEU/source/keylist.e` + docs)
-- [ ] Suíte `eumt-lsp/tests/` (`test_rpc.ex`, `test_lexer_parser.ex`, `test_eup_virtual.ex`)
+- [ ] Suíte `tests/` (`test_rpc.ex`, `test_lexer_parser.ex`, `test_eup_virtual.ex`)
 
 ## Fase 4 — Provedores LSP + Indexação Multi-Thread
 - [ ] `src/workspace_index.e` (worker thread dedicada + snapshot seguro via channel/`shared_freeze()`)
@@ -39,9 +41,9 @@ Plano incremental baseado em [SPEC_INITIAL.md](SPEC_INITIAL.md).
 - [ ] `src/providers/hover.e` (assinatura + docblock `--**` + arquivo de origem)
 - [ ] `src/providers/navigation.e` (`definition`, `references`, `documentSymbol`)
 - [ ] `src/providers/diagnostics.e` (`eui -test` em thread separada com debounce/timeout)
-- [ ] Integrar cliente LSP em `eumt-vscode/src/extension.ts`
+- [ ] Integrar cliente LSP em `editors/vscode/src/extension.ts`
 
 ## Fase 5 — Empacotamento e Testes End-to-End
 - [ ] Scripts de build para compilar `eumt-lsp` via `euc` (Windows + Linux, `-j2`, `USE_CCACHE=1`)
-- [ ] Empacotar extensão `.vsix` via `vsce`
+- [ ] Copiar `LICENSE` (e README específico) e empacotar extensão `.vsix` via `vsce` dentro de `editors/vscode/` (VS Code Marketplace & Open VSX)
 - [ ] Teste end-to-end: projeto com `eu.cfg`, autocomplete (built-in + include + local + `.eup`), signature help, `F12`, `F5` com captura de `ex.err` abrindo arquivo incluído

@@ -2,7 +2,9 @@
   "project": "eumt-lsp",
   "repository": "https://github.com/xfox26/eumt-lsp",
   "default_branch": "master",
-  "current_phase": "Fase 0 — Preparação e Alinhamento",
+  "current_phase": "Fase 0 concluída — pronto para Fase 1 (editors/vscode/)",
+  "license": "MIT",
+  "layout": "Option C (flattened LSP root: eu.cfg, src/, tests/ + editors/vscode/)",
   "last_updated": "2027-01-01",
   "environment": {
     "os": "linux (WSL2)",
@@ -32,11 +34,10 @@
     "eup_tags": "Seguir eu-web real (<%, <%=, <%==, <%@ include \"...\" %>); não existem <%- nem <%#. Comentários em .eup são <%-- ... %>.",
     "keywords": "Alinhar estritamente com threadEU/source/keylist.e (sem try/catch/finally/throw como keywords; snippet para std/try.e).",
     "json_backend": "Usar ext/json (eu-json) atrás de um adaptador modular (ex.: src/json_adapter.e) para permitir futura implementação em Euphoria puro.",
-    "node_toolchain": "Node.js LTS v26.15.1 + npm 11.21.3 instalados via nvm v0.42.0 no WSL2."
+    "node_toolchain": "Node.js LTS v26.15.1 + npm 11.21.3 instalados via nvm v0.42.0 no WSL2.",
+    "layout": "Opção C — raiz do repo é o servidor LSP (eu.cfg, src/, tests/) e extensão em editors/vscode/ ([ADR-008]).",
+    "license": "MIT — Copyright (c) 2027 Douglas Pereira ([ADR-009])."
   },
-  "open_questions": [
-    "Layout do repositório/monorepo: definir entre monorepo único em xfox26/eumt-lsp (eumt-lsp/ + eumt-vscode/), dois repos separados, ou renomear o repo para eumt-ide.",
-    "Licença: definir entre MIT, Apache 2.0 ou GPLv3."
-  ],
-  "next_action": "Aguardar escolha do usuário sobre layout e licença para então iniciar a Fase 1."
+  "open_questions": [],
+  "next_action": "Apresentar plano curto dos arquivos da Fase 1 (editors/vscode/) e iniciar implementação após aval."
 }
