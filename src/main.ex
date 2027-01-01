@@ -10,6 +10,7 @@
 
 include std/io.e
 include std/text.e
+include std/filesys.e
 include std/thread.e
 include json_adapter.e
 include rpc.e
@@ -179,6 +180,55 @@ function build_index_dirs()
 	return dirs
 end function
 
+function resolve_eui_dir(sequence eui_exe)
+	sequence candidate = eui_exe
+	if length(candidate) = 0 then
+		candidate = "eui"
+	end if
+	-- If bare command name, search PATH
+	if find('/', candidate) = 0 and find('\\', candidate) = 0 then
+		object path_env = getenv("PATH")
+		if sequence(path_env) then
+			integer sep = ':'
+			ifdef WINDOWS then
+				sep = ';'
+			end ifdef
+			integer start = 1
+			integer n = length(path_env)
+			for i = 1 to n + 1 do
+				if i > n or path_env[i] = sep then
+					if i > start then
+						sequence dir_p = path_env[start .. i - 1]
+						sequence full = uri:to_native_path(dir_p & "/" & candidate, -1)
+						if filesys:file_exists(full) then
+							candidate = full
+							exit
+						end if
+						ifdef WINDOWS then
+							if filesys:file_exists(full & ".exe") then
+								candidate = full & ".exe"
+								exit
+							end if
+						end ifdef
+					end if
+					start = i + 1
+				end if
+			end for
+		end if
+	end if
+	sequence canon = filesys:canonical_path(candidate)
+	if length(canon) > 0 then
+		candidate = canon
+	end if
+	sequence norm = uri:normalize_slashes(candidate)
+	for i = length(norm) to 1 by -1 do
+		if norm[i] = '/' then
+			return norm[1 .. i - 1]
+		end if
+	end for
+	return ""
+end function
+
 procedure handle_initialize(object id, object params)
 	if ja:is_obj(params) then
 		object root_uri = ja:obj_get(params, "rootUri")
@@ -191,8 +241,10 @@ procedure handle_initialize(object id, object params)
 			end if
 		end if
 	end if
-	g_include_dirs = cfg:collect_include_dirs("", g_workspace_root, g_explicit_cfg, "")
-	rpc:log_msg(sprintf("initialized workspace=%s include_dirs=%d", {g_workspace_root, length(g_include_dirs)}))
+	-- Infer eui's install include/ dir even when running as an euc-compiled binary ([INS-014])
+	sequence eui_dir = resolve_eui_dir(g_eui_exe)
+	g_include_dirs = cfg:collect_include_dirs("", g_workspace_root, g_explicit_cfg, eui_dir)
+	rpc:log_msg(sprintf("initialized workspace=%s eui_dir=%s include_dirs=%d", {g_workspace_root, eui_dir, length(g_include_dirs)}))
 	rpc:send_json(rpc:make_response(id, build_initialize_result()))
 end procedure
 
@@ -342,7 +394,7 @@ procedure handle_message(object msg)
 		end if
 	elsif equal(method, "workspace/didChangeConfiguration") or
 		equal(method, "workspace/didChangeWatchedFiles") then
-		g_include_dirs = cfg:collect_include_dirs("", g_workspace_root, g_explicit_cfg, "")
+		g_include_dirs = cfg:collect_include_dirs("", g_workspace_root, g_explicit_cfg, resolve_eui_dir(g_eui_exe))
 		widx:start_background_index(build_index_dirs())
 	elsif has_id then
 		rpc:send_json(rpc:make_error(id, -32601, "method not implemented: " & method))

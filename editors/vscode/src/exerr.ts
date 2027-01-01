@@ -275,10 +275,80 @@ export function parseExErr(text: string, cwd?: string): ParsedError[] {
 }
 
 /**
+ * Parse JSON Lines diagnostics emitted by `eui -json` / `EX_ERR_JSON=1` (`[UP-IMP-001]`).
+ */
+export function parseJsonDiagnostics(text: string, cwd?: string): ParsedError[] {
+  if (!text || !text.trim()) {
+    return [];
+  }
+  const results: ParsedError[] = [];
+  for (const rawLine of text.split(/\r?\n/)) {
+    const trimmed = rawLine.trim();
+    if (!trimmed.startsWith('{')) continue;
+    let obj: Record<string, unknown>;
+    try {
+      obj = JSON.parse(trimmed) as Record<string, unknown>;
+    } catch {
+      continue;
+    }
+    if (typeof obj.message !== 'string' || !obj.message) continue;
+    const rawFile = typeof obj.file === 'string' ? obj.file : '';
+    const file = resolveErrorFilePath(rawFile, cwd);
+    const line = typeof obj.line === 'number' && obj.line >= 1 ? Math.floor(obj.line) : 1;
+    const column = typeof obj.column === 'number' && obj.column >= 1 ? Math.floor(obj.column) : 1;
+    const severity: DiagnosticSeverity =
+      typeof obj.severity === 'string' && obj.severity.toLowerCase() === 'warning'
+        ? 'warning'
+        : 'error';
+    const kind: ParsedError['kind'] =
+      obj.kind === 'compile' || obj.kind === 'warning' || obj.kind === 'runtime'
+        ? obj.kind
+        : severity === 'warning'
+          ? 'warning'
+          : 'runtime';
+    const code = typeof obj.code === 'string' && obj.code ? obj.code : undefined;
+    const routine = typeof obj.routine === 'string' && obj.routine ? obj.routine : undefined;
+    const stack: StackFrame[] = Array.isArray(obj.stack)
+      ? obj.stack
+          .filter((f): f is Record<string, unknown> => typeof f === 'object' && f !== null)
+          .map((f) => ({
+            file: resolveErrorFilePath(typeof f.file === 'string' ? f.file : '', cwd),
+            line: typeof f.line === 'number' && f.line >= 1 ? Math.floor(f.line) : 1,
+            column: typeof f.column === 'number' && f.column >= 1 ? Math.floor(f.column) : 1,
+            routine: typeof f.routine === 'string' && f.routine ? f.routine : undefined
+          }))
+      : [];
+
+    results.push({
+      kind,
+      severity,
+      code,
+      file,
+      line,
+      column,
+      routine,
+      message: obj.message,
+      stack,
+      rawHeader: trimmed
+    });
+  }
+  return deduplicateErrors(results);
+}
+
+/**
  * Convenience wrapper for parsing combined stdout/stderr from `eui` or `eui -test`.
+ * Prefers structured JSON Lines from `eui -json` (`[UP-IMP-001]`) when present.
  */
 export function parseEuiOutput(stdout: string, stderr: string, cwd?: string): ParsedError[] {
+  const jsonErrors = parseJsonDiagnostics(stderr, cwd);
+  if (jsonErrors.length > 0) {
+    return jsonErrors;
+  }
   const combined = [stderr, stdout].filter(Boolean).join('\n');
+  const combinedJson = parseJsonDiagnostics(combined, cwd);
+  if (combinedJson.length > 0) {
+    return combinedJson;
+  }
   return parseExErr(combined, cwd);
 }
 

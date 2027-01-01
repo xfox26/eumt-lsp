@@ -6,10 +6,9 @@
 
 namespace rpc
 
-include std/io.e
+include std/io.e as io
 include std/text.e
 include std/convert.e
-include std/dll.e
 include std/thread.e
 include json_adapter.e
 
@@ -76,24 +75,15 @@ public procedure log_msg(sequence msg)
 end procedure
 
 --**
--- Ensure `stdin` and `stdout` operate in strict binary mode on Windows
--- (`_O_BINARY = #8000`) to avoid `\n` <-> `\r\n` translation corrupting `Content-Length`.
+-- Ensure `stdin` and `stdout` operate in strict binary mode using `std/io.e:set_binary_mode()`
+-- (`[UP-IMP-004]`: native `_setmode` on Windows, flush/no-op on POSIX, zero `open_dll` needed).
 public procedure init_stdio_binary()
 	if g_binary_initialized then
 		return
 	end if
 	g_binary_initialized = 1
-	ifdef WINDOWS then
-		atom crt = open_dll("msvcrt.dll")
-		if crt != 0 then
-			integer setmode_rid = define_c_func(crt, "_setmode", {C_INT, C_INT}, C_INT)
-			if setmode_rid >= 0 then
-				-- fd 0 = stdin, fd 1 = stdout, 0x8000 = _O_BINARY
-				c_func(setmode_rid, {0, #8000})
-				c_func(setmode_rid, {1, #8000})
-			end if
-		end if
-	end ifdef
+	io:set_binary_mode(io:STDIN, 1)
+	io:set_binary_mode(io:STDOUT, 1)
 end procedure
 
 --**

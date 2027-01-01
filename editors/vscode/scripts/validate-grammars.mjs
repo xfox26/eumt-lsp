@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -37,46 +38,40 @@ const euGrammar = loadJson('syntaxes/euphoriamt.tmLanguage.json');
 const eupGrammar = loadJson('syntaxes/euphoriamt-eup.tmLanguage.json');
 const eupInjGrammar = loadJson('syntaxes/euphoriamt-eup.injection.tmLanguage.json');
 
-// 2. Cross-check keywords and builtins against threadEU/source/keylist.e (if available)
-const keylistPath = '/home/doug/threadEU/source/keylist.e';
-if (fs.existsSync(keylistPath)) {
-  const keylistSrc = fs.readFileSync(keylistPath, 'utf8');
-  const keywords = new Set();
-  const types = new Set();
-  const builtins = new Set();
+// 2. Cross-check keywords, types, and builtins using `eui --dump-builtins` ([UP-IMP-002])
+let manifest = null;
+try {
+  const dumpRaw = execFileSync('eui', ['--dump-builtins'], { encoding: 'utf8' });
+  manifest = JSON.parse(dumpRaw);
+} catch {
+  // Fallback if running with an older runtime without --dump-builtins
+}
 
-  for (const m of keylistSrc.matchAll(/\{"([a-z0-9_]+)",\s*(SC_KEYWORD|SC_PREDEF),\s*([A-Z_]+)/g)) {
-    const [, name, scope, tok] = m;
-    if (name === 'space_used') continue;
-    if (scope === 'SC_KEYWORD') {
-      keywords.add(name);
-    } else if (tok === 'TYPE') {
-      types.add(name);
-    } else {
-      builtins.add(name);
-    }
-  }
+if (manifest) {
+  const keywords = [...manifest.keywords, ...(manifest.contextual_keywords || [])];
+  const types = manifest.types.map(t => t.name);
+  const builtins = manifest.builtins.map(b => b.name);
 
   const grammarKeywordsText = JSON.stringify(euGrammar.repository.keywords) + ' ' +
-    JSON.stringify(euGrammar.repository.declarations);
+    JSON.stringify(euGrammar.repository.declarations) + ' ' +
+    JSON.stringify(euGrammar.repository['namespace-directive']);
   const grammarTypesText = euGrammar.repository.types.match;
   const grammarBuiltinsText = euGrammar.repository.builtins.match;
 
-  const missingKw = [...keywords].filter(k => !new RegExp(`\\b${k}\\b`).test(grammarKeywordsText));
-  const missingTypes = [...types].filter(t => !new RegExp(`\\b${t}\\b`).test(grammarTypesText));
-  const missingBuiltins = [...builtins].filter(b => !new RegExp(`\\b${b}\\b`).test(grammarBuiltinsText));
+  const missingKw = keywords.filter(k => !new RegExp(`\\b${k}\\b`).test(grammarKeywordsText));
+  const missingTypes = types.filter(t => !new RegExp(`\\b${t}\\b`).test(grammarTypesText));
+  const missingBuiltins = builtins.filter(b => !new RegExp(`\\b${b}\\b`).test(grammarBuiltinsText));
 
-  // Ensure removed/non-existent keywords aren't listed as keywords
   const forbiddenKw = ['try', 'catch', 'finally', 'throw'].filter(k =>
     new RegExp(`\\b${k}\\b`).test(grammarKeywordsText)
   );
 
-  console.log(`keylist.e check: ${keywords.size} keywords, ${types.size} types, ${builtins.size} builtins`);
+  console.log(`eui --dump-builtins check (${manifest.tag}): ${manifest.keywords.length} keywords + ${(manifest.contextual_keywords || []).length} contextual, ${types.length} types, ${builtins.length} builtins`);
   if (missingKw.length || missingTypes.length || missingBuiltins.length || forbiddenKw.length) {
     console.error({ missingKw, missingTypes, missingBuiltins, forbiddenKw });
     process.exit(1);
   }
-  console.log('keylist.e parity: OK (0 missing, 0 forbidden)');
+  console.log('eui --dump-builtins parity: OK (0 missing, 0 forbidden)');
 }
 
 // 3. Load Oniguruma WASM and tokenize real + edge-case samples

@@ -134,4 +134,26 @@ integer tmp = 1
     assert.deepEqual(parseEuiOutput('Hello, Euphoria MT!\nDone.\n', ''), []);
     assert.deepEqual(parseExErr(''), []);
   });
+
+  it('parses structured JSON Lines emitted by eui -test -json ([UP-IMP-001])', () => {
+    const jsonLine = JSON.stringify({
+      severity: 'error',
+      kind: 'compile',
+      code: '0135',
+      file: '/tmp/tmp.ewx5CKen92/bad.ex',
+      line: 3,
+      column: 4,
+      message: "Syntax error - expected to see an expression, not 'end'",
+      source_line: 'end procedure',
+      stack: []
+    });
+    const errors = parseEuiOutput('', jsonLine + '\n');
+    assert.equal(errors.length, 1);
+    assert.equal(errors[0].kind, 'compile');
+    assert.equal(errors[0].severity, 'error');
+    assert.equal(errors[0].code, '0135');
+    assert.equal(errors[0].file, '/tmp/tmp.ewx5CKen92/bad.ex');
+    assert.equal(errors[0].line, 3);
+    assert.equal(errors[0].column, 4);
+  });
 });

@@ -52,4 +52,12 @@ Plano incremental baseado em [SPEC_INITIAL.md](SPEC_INITIAL.md).
 - [x] `scripts/build-vsix.sh` (compile + test + validate + `vsce package` → `build/eumt-vscode.vsix` 964 KB, 250 arquivos)
 - [x] `scripts/e2e-test.mjs` — validado contra `build/linux-x64/eumt-lsp` (**674 ms**), `editors/vscode/bin/eumt-lsp` (**698 ms**) e `eui src/main.ex` (**1.655 ms**) — **todos exit 0, stderr 0, zero vazamento `ex.err`**
 - [x] Smoke test real Windows x64 (`build/windows-x64/eumt-lsp.exe`) — `--version` e handshake `stdio` JSON-RPC (`_setmode` binário OK, **exit 0, stderr 0**)
-- [ ] Rodada de melhorias upstream (`UPSTREAM_FEEDBACK.md`: `[UP-IMP-001]`–`[UP-IMP-008]`) e simplificação dos workarounds no `eumt-lsp`
+- [x] Rodada de melhorias upstream (`UPSTREAM_FEEDBACK.md`: `[UP-IMP-001]`–`[UP-IMP-008]` **todos corrigidos**) e adoção das APIs oficiais no `eumt-lsp`
+  - [x] `src/rpc.e`: `std/io.e:set_binary_mode(STDIN/STDOUT)` (removido `open_dll("msvcrt.dll")`)
+  - [x] `src/eup_virtual.e`: reutilizando `ext/web/compiler.e:web_tokenize_eup()` (identificado `[UP-BUG-001]` para `<%-- comment %>` em 1 linha)
+  - [x] `src/providers/diagnostics.e`: `eui -batch -test -no-exerr -json -c <cfg>` + parse JSON Lines (removido temp dir isolado!)
+  - [x] `src/main.ex`: inferência automática de `eui_dir` via `--eui` / `PATH` (`[INS-014]`)
+  - [x] `scripts/build-lsp.sh`: `-con -arch X86_64` idempotentes + `lib/` ao lado do binário (`<exe_dir>/lib/`)
+  - [x] `editors/vscode/scripts/validate-grammars.mjs`: paridade via `eui --dump-builtins`
+  - [x] `editors/vscode/src/exerr.ts` + `runner.ts`: suporte a `-json` (`parseJsonDiagnostics`) e `-no-exerr -json` em `testFile()`
+- [ ] Resolver `[UP-BUG-001]` (`eu-web`: `<%-- comentario %>` em linha única) quando aplicável

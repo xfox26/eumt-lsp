@@ -127,3 +127,25 @@
   - `./scripts/build-vsix.sh` → `build/eumt-vscode.vsix` (**964 KB**, 250 arquivos).
 - **Feedback upstream adicionado:** `[UP-IMP-006]` (`eu-json` `loader.e`), `[UP-IMP-007]` (`euc` flags duplicadas + `--help`), `[UP-IMP-008]` (`eui -c eu.cfg` `-i` relativo).
 - **Pendências:** Rodada upstream (`UPSTREAM_FEEDBACK.md`) + limpeza dos workarounds quando as melhorias upstream entrarem + ajuste `eui_dir` via `--eui` (`[INS-014]`).
+
+## 2027-01-01 — Adoção das 8 melhorias upstream (`[UP-IMP-001]`–`[UP-IMP-008]`)
+- **Runtime local atualizado:** `Threaded Euphoria Interpreter v4.2.0-threaded.11 release` (`68e070e`, 2027-01-01), `eu-json v0.1.4`, `eu-web 429f162`.
+- **Mudanças aplicadas:**
+  - `src/rpc.e`: trocado `open_dll("msvcrt.dll")`/`_setmode` por `io:set_binary_mode(io:STDIN/STDOUT, 1)` (`[UP-IMP-004]`).
+  - `src/eup_virtual.e`: reutiliza `ext/web/compiler.e:web_tokenize_eup()` (`[UP-IMP-003]`).
+  - `src/providers/diagnostics.e`: removido temp dir isolado; usa `eui -batch -test -no-exerr -json -c <cfg>` + parse JSON Lines com fallback textual (`[UP-IMP-001]`, `[UP-IMP-005]`, `[UP-IMP-008]`).
+  - `src/main.ex`: inferência automática de `eui_dir` via `--eui`/`PATH` (`[INS-014]`).
+  - `scripts/build-lsp.sh`: `-con -arch X86_64` explícitos e `libeujson.so`/`eujson.dll` em `<exe_dir>/lib/` e `editors/vscode/bin/lib/` (`[UP-IMP-006]`, `[UP-IMP-007]`).
+  - `editors/vscode/scripts/validate-grammars.mjs`: paridade direto de `eui --dump-builtins` (`[UP-IMP-002]`).
+  - `editors/vscode/src/exerr.ts`, `runner.ts`, `test/exerr.test.ts`: `parseJsonDiagnostics()` + `-no-exerr -json` em `testFile()` (8/8 testes).
+  - `tests/test_providers.ex`: adicionado teste de JSON Lines; `tests/test_eup_virtual.ex`: ajustado comentário para multilinhas e registrado **`[UP-BUG-001]`** em `UPSTREAM_FEEDBACK.md`.
+- **Validação executada:**
+  - `eui -batch -test -no-exerr src/main.ex` → **syntax OK**.
+  - `eutest -verbose tests/test_*.ex` → **4/4 arquivos (100%)**.
+  - `node scripts/e2e-test.mjs ./build/linux-x64/eumt-lsp` → **PASSED em 786 ms** (142 arquivos indexados, zero `ex.err`, `stderr=0`).
+  - `node scripts/e2e-test.mjs ./editors/vscode/bin/eumt-lsp` → **PASSED em 802 ms**.
+  - `node scripts/e2e-test.mjs` (`eui src/main.ex`) → **PASSED em 1.853 ms**.
+  - Lazy-load `/tmp/eumt_noli_test --version` (sem `lib/`) → `eumt-lsp 0.1.0` (**exit 0**).
+  - `./scripts/build-vsix.sh` → `build/eumt-vscode.vsix` (**990 KB**, 250 arquivos, `bin/eumt-lsp` + `bin/lib/libeujson.so`, `tsc` 0 erros, **8/8 testes**, `eui --dump-builtins` 44+2 keywords, 4 tipos, 95 built-ins OK).
+  - Windows x64 (`./build/windows-x64/eumt-lsp.exe`, 1,5 MB, `eujson.dll` em `build/windows-x64/lib/`): `--version` OK, handshake `stdio` JSON-RPC OK (**exit 0, `stdout_bytes=499`, `stderr` agora entregue graças ao fix `be_w.c`, `eui_dir=C:/Euphoria/bin`, 270 arquivos indexados**).
+- **Novo bug upstream registrado:** `[UP-BUG-001]` (`eu-web` `find_tag_end()` engole `%>` em `<%-- comment %>` de linha única e não aninha `/* /* */ */`).

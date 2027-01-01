@@ -114,7 +114,14 @@ test_equal("documentSymbol name", "demo", ja:obj_get(dsyms[2][1], "name"))
 object refs = prov_nav:references(main_src, main_path, {}, {}, 3, 10) -- `demo`
 test_true("references finds demo", length(refs[2]) >= 1)
 
--- 8. Diagnostics parser
+-- 8. Diagnostics parser (JSON Lines from eui -json + legacy text fallback)
+sequence json_diag_out = `{"severity":"error","kind":"compile","code":"0135","file":"/tmp/bad.ex","line":3,"column":4,"message":"Syntax error - expected to see an expression, not 'end'","source_line":"end procedure","stack":[]}` & "\n"
+sequence jdiags = prov_diag:parse_eui_diagnostics(json_diag_out)
+test_equal("json diag count = 1", 1, length(jdiags))
+test_equal("json diag code = 0135", "0135", ja:obj_get(jdiags[1], "code"))
+test_equal("json diag line0 = 2", 2, ja:obj_get(ja:obj_get(ja:obj_get(jdiags[1], "range"), "start"), "line"))
+test_equal("json diag col0 = 3", 3, ja:obj_get(ja:obj_get(ja:obj_get(jdiags[1], "range"), "start"), "character"))
+
 sequence diag_out =
 	"/tmp/bad.ex:3\n" &
 	"<0135>:: Syntax error - expected to see an expression, not 'end'\n" &

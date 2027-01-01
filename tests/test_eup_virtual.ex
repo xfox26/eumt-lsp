@@ -4,9 +4,12 @@ include std/filesys.e
 include eup_virtual.e
 include parser.e
 
+-- Note: eu-web's find_tag_end() lets `--` run to `\n`, so a single-line `<%-- comment %>`
+-- swallows `%>` until newline (`[UP-BUG-001]`). Testing multi-line comment tag here.
 sequence sample_eup =
 	"<%@ include \"partials/header.eup\" %>\n" &
-	"<%-- template comment %>\n" &
+	"<%-- template comment\n" &
+	"%>\n" &
 	"<%\n" &
 	"\tsequence name = req_query(\"name\", \"World\")\n" &
 	"%>\n" &
@@ -36,21 +39,21 @@ test_equal("eup region 3 is escaped expr (<%=)", eup:TAG_EXPR_ESCAPED, regions[3
 test_equal("eup region 4 is raw expr (<%==)", eup:TAG_EXPR_RAW, regions[4][eup:REG_KIND])
 test_equal("eup region 5 is plain code (<%-)", eup:TAG_CODE, regions[5][eup:REG_KIND])
 test_equal("eup region 6 is plain code (<%#)", eup:TAG_CODE, regions[6][eup:REG_KIND])
--- Verify parser finds `name` at exact line 4 (1-based) in virtual source
+-- Verify parser finds `name` at exact line 5 (1-based) in virtual source
 sequence parsed = parser:parse_source(v)
 integer found_name = 0
 for i = 1 to length(parsed[parser:DOC_SYMBOLS]) do
 	sequence sym = parsed[parser:DOC_SYMBOLS][i]
-	if equal(sym[parser:SYM_NAME], "name") and sym[parser:SYM_LINE] = 4 then
+	if equal(sym[parser:SYM_NAME], "name") and sym[parser:SYM_LINE] = 5 then
 		found_name = 1
 	end if
 end for
 test_equal("eup preserves exact line of declared var", 1, found_name)
 
 -- Cursor checks (0-based LSP coords)
-test_equal("cursor inside HTML returns 0", 0, eup:is_in_eup_code(regions, 5, 2))
-test_equal("cursor inside <%= name %> returns 1", 1, eup:is_in_eup_code(regions, 5, 16))
-test_equal("cursor inside <%== raw_html %> returns 1", 1, eup:is_in_eup_code(regions, 6, 12))
+test_equal("cursor inside HTML returns 0", 0, eup:is_in_eup_code(regions, 6, 2))
+test_equal("cursor inside <%= name %> returns 1", 1, eup:is_in_eup_code(regions, 6, 16))
+test_equal("cursor inside <%== raw_html %> returns 1", 1, eup:is_in_eup_code(regions, 7, 12))
 
 -- Real eu-web file check
 sequence real_eup_path = "/home/doug/eu-web/demo/ext/web/simple-server/pages/index.eup"

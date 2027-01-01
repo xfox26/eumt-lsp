@@ -85,3 +85,11 @@ Formato: `[INS-NNN] Título` — Data, Evidência (caminho/comando), Descoberta.
   1. Performance E2E: `eumt-lsp` compilado via `euc` concluiu a suíte em **674 ms** (vs **1.655 ms** no `eui`, ~2,4× mais rápido).
   2. O binário `euc` indexou `126` arquivos vs `146` no `eui` (porque `euc` não carrega `include/` do `eui` via `include_paths(0)` quando invocado fora do `eui`; futuro ajuste: inferir `eui_dir` a partir de `--eui`).
   3. `@types/vscode` precisa ser fixado em `1.85.0` para casar com `engines.vscode: ^1.85.0` no `vsce package`.
+
+### `[INS-015]` Migração para APIs upstream (`68e070e`, `eu-json v0.1.4`, `eu-web 429f162`)
+- **Data:** 2027-01-01
+- **Evidência:** `src/rpc.e`, `src/eup_virtual.e`, `src/providers/diagnostics.e`, `src/main.ex`, `scripts/build-lsp.sh`, `editors/vscode/src/{exerr,runner}.ts`
+- **Descoberta:**
+  1. `eui -batch -test -no-exerr -json` emite JSON Lines em `stderr` com `{severity, kind, code, file, line, column, message, source_line, stack}`, zero `ex.err`, e resolve `-i` relativo contra o diretório do `-c eu.cfg`.
+  2. `eu-json` `v0.1.4` faz lazy-load (`eumt-lsp --version` funciona sem `libeujson.so`) e busca `<exe_dir>/lib/` diretamente.
+  3. `eu-web` `web_tokenize_eup()` funciona bem para tags reais, porém `find_tag_end()` deixa `--` engolir `%>` na mesma linha (`[UP-BUG-001]`).

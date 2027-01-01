@@ -289,7 +289,7 @@ export class EuphoriaRunner implements vscode.Disposable {
     const cfg = this.getConfig();
     const filePath = doc.uri.fsPath;
     const cwd = path.dirname(filePath);
-    const args = ['-batch', '-test', ...this.buildCfgArgs(cfg.euCfgPath), filePath];
+    const args = ['-batch', '-test', '-no-exerr', '-json', ...this.buildCfgArgs(cfg.euCfgPath), filePath];
 
     this.outputChannel.clear();
     this.outputChannel.show(true);

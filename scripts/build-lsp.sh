@@ -4,9 +4,8 @@ set -euo pipefail
 # Build `eumt-lsp` using Threaded Euphoria's translator (`euc`).
 # Respects WSL2 memory limits (-j2) and USE_CCACHE=1.
 #
-# Also copies `libeujson.so` / `eujson.dll` into `<out_dir>/../lib/` (`build/lib/`
-# and `editors/vscode/lib/` when --stage-vscode is used), matching eu-json's
-# `loader.e` search path (`<exe_dir>/../lib/`).
+# Uses upstream [UP-IMP-006] (`<exe_dir>/lib/` lookup in eu-json loader.e) and
+# [UP-IMP-007] (idempotent -con/-arch flags in euc).
 #
 # Usage:
 #   ./scripts/build-lsp.sh [--platform linux-x64|windows-x64] [--stage-vscode]
@@ -34,7 +33,7 @@ done
 
 export USE_CCACHE="${USE_CCACHE:-1}"
 OUT_DIR="${ROOT_DIR}/build/${PLATFORM}"
-OUT_LIB_DIR="${ROOT_DIR}/build/lib"
+OUT_LIB_DIR="${OUT_DIR}/lib"
 WORK_DIR="${ROOT_DIR}/build/work-${PLATFORM}"
 rm -rf "${WORK_DIR}"
 mkdir -p "${OUT_DIR}" "${OUT_LIB_DIR}" "${WORK_DIR}"
@@ -50,7 +49,8 @@ case "${PLATFORM}" in
     fi
     (
       cd "${WORK_DIR}"
-      euc -con -c "${ROOT_DIR}/eu.cfg" -build-dir "${WORK_DIR}/c_build" -o "${OUT_BIN}" "${ROOT_DIR}/src/main.ex"
+      euc -con -arch X86_64 -c "${ROOT_DIR}/eu.cfg" -build-dir "${WORK_DIR}/c_build" \
+        -o "${OUT_BIN}" "${ROOT_DIR}/src/main.ex"
     )
     ;;
   windows-x64)
@@ -65,10 +65,9 @@ case "${PLATFORM}" in
       echo "Set THREADEU_WIN_LIB to the path of windows-x64 eu.a." >&2
       exit 1
     fi
-    # Omit -con and -arch when bin/eu.cfg already specifies them (euc rejects duplicates).
     (
       cd "${WORK_DIR}"
-      euc -plat WINDOWS -cc-prefix x86_64-w64-mingw32- \
+      euc -con -plat WINDOWS -arch X86_64 -cc-prefix x86_64-w64-mingw32- \
         -lib "${THREADEU_WIN_LIB}" \
         -c "${ROOT_DIR}/eu.cfg" -build-dir "${WORK_DIR}/c_build" \
         -o "${OUT_BIN}" "${ROOT_DIR}/src/main.ex"
@@ -85,16 +84,18 @@ ls -lh "${OUT_BIN}"
 
 if [[ -f "${EUJSON_LIB}" ]]; then
   cp "${EUJSON_LIB}" "${OUT_LIB_DIR}/"
-  echo "Copied $(basename "${EUJSON_LIB}") to build/lib/"
+  echo "Copied $(basename "${EUJSON_LIB}") to build/${PLATFORM}/lib/"
 else
   echo "WARNING: eu-json shared library not found: ${EUJSON_LIB}" >&2
 fi
 
 if [[ "${STAGE_VSCODE}" -eq 1 ]]; then
-  mkdir -p "${ROOT_DIR}/editors/vscode/bin" "${ROOT_DIR}/editors/vscode/lib"
+  mkdir -p "${ROOT_DIR}/editors/vscode/bin/lib"
   cp "${OUT_BIN}" "${ROOT_DIR}/editors/vscode/bin/"
   if [[ -f "${EUJSON_LIB}" ]]; then
-    cp "${EUJSON_LIB}" "${ROOT_DIR}/editors/vscode/lib/"
+    cp "${EUJSON_LIB}" "${ROOT_DIR}/editors/vscode/bin/lib/"
   fi
-  echo "Staged binary + lib to editors/vscode/{bin,lib}/"
+  # Remove legacy ../lib staging folder if present
+  rm -rf "${ROOT_DIR}/editors/vscode/lib"
+  echo "Staged binary + lib to editors/vscode/bin/"
 fi

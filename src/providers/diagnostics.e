@@ -1,10 +1,12 @@
 --**
--- Live diagnostics provider (`textDocument/publishDiagnostics`) running `eui -batch -test`
--- on a dedicated background worker thread (only for `.e`/`.ex`/`.exw`/`.exu`/`.eu`, skipping `.eup`).
+-- Live diagnostics provider (`textDocument/publishDiagnostics`) running
+-- `eui -batch -test -no-exerr -json` on a background worker thread
+-- (only for `.e`/`.ex`/`.exw`/`.exu`/`.eu`, skipping `.eup`).
 --
--- Thread safety: `rpc:write_message_to_fn(1, ...)` is guarded by `rpc`'s stdout mutex,
--- so worker threads publish diagnostics immediately upon completion without waiting for
--- the next editor stdin message.
+-- Uses upstream `[UP-IMP-001]` (`-json`), `[UP-IMP-005]` (`-no-exerr` / auto-suppress in `-test`),
+-- and `[UP-IMP-008]` (`-c <eu.cfg>` resolves relative `-i` against the `eu.cfg` directory).
+-- No isolated temp-dir workaround is needed.
+-- Falls back to human text parsing if `-json` output is not present (e.g., OE 4.2 vanilla).
 
 namespace prov_diag
 
@@ -15,7 +17,6 @@ include std/thread.e
 include std/convert.e
 include json_adapter.e
 include uri.e
-include config.e
 include rpc.e
 
 -- Diagnostic severity (LSP)
@@ -30,7 +31,6 @@ function parse_loc_header(sequence line)
 	if n < 3 then
 		return {}
 	end if
-	-- Scan backwards for `:digits` (optionally followed by ` in ...`)
 	integer in_pos = match(" in ", t)
 	sequence head = t
 	if in_pos > 0 then
@@ -59,17 +59,15 @@ function parse_loc_header(sequence line)
 	return {fpath, convert:to_integer(line_str)}
 end function
 
---**
--- Parse `eui -test` output into LSP Diagnostic JSON objects.
-public function parse_eui_diagnostics(sequence output)
+function split_lines(sequence text_in)
 	sequence lines = {}
 	integer start = 1
-	integer n = length(output)
+	integer n = length(text_in)
 	for i = 1 to n do
-		if output[i] = '\n' then
+		if text_in[i] = '\n' then
 			sequence ln = ""
 			if i > start then
-				ln = output[start .. i - 1]
+				ln = text_in[start .. i - 1]
 			end if
 			if length(ln) > 0 and ln[$] = '\r' then
 				ln = ln[1 .. $ - 1]
@@ -79,13 +77,84 @@ public function parse_eui_diagnostics(sequence output)
 		end if
 	end for
 	if start <= n then
-		sequence ln = output[start .. n]
+		sequence ln = text_in[start .. n]
 		if length(ln) > 0 and ln[$] = '\r' then
 			ln = ln[1 .. $ - 1]
 		end if
 		lines = append(lines, ln)
 	end if
+	return lines
+end function
 
+--**
+-- Parse JSON Lines emitted by `eui -json` (`[UP-IMP-001]`) into LSP Diagnostic objects.
+-- Returns `{count_json_lines_parsed, diagnostics_list}`.
+public function parse_json_diagnostics(sequence output)
+	sequence lines = split_lines(output)
+	sequence diags = {}
+	integer json_hits = 0
+
+	for i = 1 to length(lines) do
+		sequence t = text:trim(lines[i])
+		if length(t) < 2 or t[1] != '{' then
+			continue
+		end if
+		sequence res = ja:parse(t)
+		if res[1] = 0 or not ja:is_obj(res[2]) then
+			continue
+		end if
+		object rec = res[2]
+		object msg_val = ja:obj_get(rec, "message", "")
+		if not sequence(msg_val) or length(msg_val) = 0 then
+			continue
+		end if
+		json_hits += 1
+
+		object sev_val = ja:obj_get(rec, "severity", "error")
+		integer severity = DIAG_ERROR
+		if sequence(sev_val) and equal(text:lower(sev_val), "warning") then
+			severity = DIAG_WARNING
+		end if
+
+		object ln_val = ja:obj_get(rec, "line", 1)
+		object col_val = ja:obj_get(rec, "column", 1)
+		integer l0 = 0
+		integer c0 = 0
+		if atom(ln_val) and ln_val >= 1 then
+			l0 = floor(ln_val) - 1
+		end if
+		if atom(col_val) and col_val >= 1 then
+			c0 = floor(col_val) - 1
+		end if
+
+		object d = ja:obj({
+			{"range", ja:obj({
+				{"start", ja:obj({{"line", l0}, {"character", c0}})},
+				{"end", ja:obj({{"line", l0}, {"character", c0 + 1}})}
+			})},
+			{"severity", severity},
+			{"source", "eumt-lsp"},
+			{"message", msg_val}
+		})
+		object code_val = ja:obj_get(rec, "code")
+		if sequence(code_val) and not ja:is_null(code_val) and length(code_val) > 0 then
+			d = ja:obj_set(d, "code", code_val)
+		end if
+		diags = append(diags, d)
+	end for
+
+	return {json_hits, diags}
+end function
+
+--**
+-- Parse `eui -test` output (prefers `-json` JSON Lines, falls back to legacy human text).
+public function parse_eui_diagnostics(sequence output)
+	sequence jres = parse_json_diagnostics(output)
+	if jres[1] > 0 then
+		return jres[2]
+	end if
+
+	sequence lines = split_lines(output)
 	sequence diags = {}
 	integer i = 1
 	while i <= length(lines) do
@@ -191,35 +260,22 @@ function find_local_cfg(sequence file_path)
 end function
 
 function diag_worker(sequence doc_uri, sequence file_path, sequence explicit_cfg, sequence eui_exe)
-	sequence tmp_dir = filesys:temp_file("", "eumt_diag_", "_d", 0)
-	if length(tmp_dir) = 0 then
-		tmp_dir = "/tmp/eumt_diag_d"
+	sequence tmp_out = filesys:temp_file("", "eumt_diag_", ".json", 0)
+	if length(tmp_out) = 0 then
+		tmp_out = "/tmp/eumt_diag_out.json"
 	end if
-	filesys:create_directory(tmp_dir)
-	sequence tmp_out = tmp_dir & "/out.txt"
-	ifdef WINDOWS then
-		tmp_out = tmp_dir & "\\out.txt"
-	end ifdef
 
 	sequence cfg_to_use = explicit_cfg
 	if length(cfg_to_use) = 0 then
 		cfg_to_use = find_local_cfg(file_path)
 	end if
 
-	-- Run inside isolated temp dir so `eui -test` never pollutes workspace with `ex.err`.
-	-- Pass resolved absolute `-i` directories (not just `-c eu.cfg`) because `eui` resolves
-	-- relative `-i` paths in `eu.cfg` against `cwd`, not against the `eu.cfg` directory.
-	sequence cmd = ""
-	ifdef WINDOWS then
-		cmd = "cd /d " & quote_arg(tmp_dir) & " && " & quote_arg(eui_exe) & " -batch -test"
-	elsedef
-		cmd = "cd " & quote_arg(tmp_dir) & " && " & quote_arg(eui_exe) & " -batch -test"
-	end ifdef
+	-- Clean upstream invocation: `-test` suppresses `ex.err` (`-no-exerr` explicit),
+	-- `-json` emits structured JSON Lines on stderr, and `-c` resolves relative `-i`
+	-- against the `eu.cfg` directory (`[UP-IMP-001]`, `[UP-IMP-005]`, `[UP-IMP-008]`).
+	sequence cmd = quote_arg(eui_exe) & " -batch -test -no-exerr -json"
 	if length(cfg_to_use) > 0 then
-		sequence abs_inc_dirs = cfg:parse_eu_cfg_file(cfg_to_use)
-		for i = 1 to length(abs_inc_dirs) do
-			cmd &= " -i " & quote_arg(abs_inc_dirs[i])
-		end for
+		cmd &= " -c " & quote_arg(cfg_to_use)
 	end if
 	cmd &= " " & quote_arg(file_path) & " > " & quote_arg(tmp_out) & " 2>&1"
 
@@ -236,12 +292,6 @@ function diag_worker(sequence doc_uri, sequence file_path, sequence explicit_cfg
 		close(fn)
 	end if
 	filesys:delete_file(tmp_out)
-	ifdef WINDOWS then
-		filesys:delete_file(tmp_dir & "\\ex.err")
-	elsedef
-		filesys:delete_file(tmp_dir & "/ex.err")
-	end ifdef
-	filesys:remove_directory(tmp_dir)
 
 	sequence diags = parse_eui_diagnostics(output)
 	object notif = rpc:make_notification("textDocument/publishDiagnostics", ja:obj({
@@ -254,7 +304,7 @@ function diag_worker(sequence doc_uri, sequence file_path, sequence explicit_cfg
 end function
 
 --**
--- Schedule background `eui -test` check for `file_path` (skips `.eup` and non-Euphoria files).
+-- Schedule background `eui -batch -test -no-exerr -json` check for `file_path`.
 public procedure check_async(sequence doc_uri, sequence file_path, sequence explicit_cfg = "", sequence eui_exe = "eui")
 	if not is_checkable_file(file_path) then
 		return
