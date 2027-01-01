@@ -25,7 +25,10 @@
   - `/home/doug/eu-json` — implementação real de `eu-json` (`include/ext/json/json.e`, `doc.e`, `codec.e`, `json_threaded.e`, `loader.e`).
   - `/home/doug/eu-ecosystem` — padrões cross-repo (`INSIGHTS_SHARED.md`, `CI_MATRIX.md`, `BUGS_AND_RISKS.md`).
 - **GitHub CLI (`gh`):** autenticado como `xfox26` (scopes: `gist`, `read:org`, `repo`, `workflow`).
-- **Node.js / npm / vsce:** **NÃO encontrados** no `PATH` do WSL2 nem em `/mnt/c/Program Files/nodejs` (`[RISK-001]`).
+- **Node.js / npm / npx:** instalados via `nvm v0.42.0` (`~/.nvm`):
+  - Node `v26.15.1` (LTS, alias `default`), `npm v11.21.3`, `npx v11.21.3`.
+  - Em shells não-interativos de agentes, carregar `export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh"` antes de rodar `node`/`npm`/`npx`.
+  - Dependências de build (`typescript`, `@vscode/vsce`, `vscode-languageclient`, etc.) serão instaladas localmente em `eumt-vscode/package.json` ao iniciar a Fase 1/2.
 
 ## 3. Pontos de Atenção do Ecossistema (`eu-ecosystem`)
 

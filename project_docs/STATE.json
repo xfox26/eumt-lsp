@@ -20,24 +20,23 @@
       "sqlite",
       "web"
     ],
-    "node_available": false,
-    "npm_available": false,
+    "node_available": true,
+    "node_version": "v26.15.1 (LTS via nvm v0.42.0)",
+    "npm_available": true,
+    "npm_version": "11.21.3",
     "gh_user": "xfox26",
     "gh_authenticated": true
   },
-  "blockers": [
-    {
-      "id": "RISK-001",
-      "summary": "Node.js/npm/vsce não encontrados no WSL2 (nem em C:\\Program Files\\nodejs); necessários para compilar TypeScript e empacotar .vsix em eumt-vscode/"
-    }
-  ],
+  "blockers": [],
+  "decided": {
+    "eup_tags": "Seguir eu-web real (<%, <%=, <%==, <%@ include \"...\" %>); não existem <%- nem <%#. Comentários em .eup são <%-- ... %>.",
+    "keywords": "Alinhar estritamente com threadEU/source/keylist.e (sem try/catch/finally/throw como keywords; snippet para std/try.e).",
+    "json_backend": "Usar ext/json (eu-json) atrás de um adaptador modular (ex.: src/json_adapter.e) para permitir futura implementação em Euphoria puro.",
+    "node_toolchain": "Node.js LTS v26.15.1 + npm 11.21.3 instalados via nvm v0.42.0 no WSL2."
+  },
   "open_questions": [
-    "Layout do monorepo: manter eumt-lsp/ e eumt-vscode/ dentro da raiz do repo eumt-lsp/ (recomendado)?",
-    "Tags .eup: seguir o eu-web real (<%, <%=, <%==, <%@ include \"...\" %>) em vez de <%- / <%# da spec, ou suportar ambos na gramática?",
-    "Keywords: remover try/catch/finally/throw (não existem em threadEU/source/keylist.e) e usar apenas as keywords reais + std/try.e?",
-    "Dependência JSON no eumt-lsp: usar ext/json (eu-json) direto, ou parser/serializer JSON puro em Euphoria para zero dependência de DLL/SO?",
-    "Node.js: instalar via nvm no WSL2 para Fase 1/2 (TypeScript/esbuild/vsce), ou já existe em outro caminho?",
-    "Licença: confirmar MIT (Douglas Pereira) e visibilidade pública do repositório xfox26/eumt-lsp."
+    "Layout do repositório/monorepo: definir entre monorepo único em xfox26/eumt-lsp (eumt-lsp/ + eumt-vscode/), dois repos separados, ou renomear o repo para eumt-ide.",
+    "Licença: definir entre MIT, Apache 2.0 ou GPLv3."
   ],
-  "next_action": "Aguardar confirmação do usuário sobre open_questions antes de iniciar a Fase 1."
+  "next_action": "Aguardar escolha do usuário sobre layout e licença para então iniciar a Fase 1."
 }

@@ -17,3 +17,10 @@
   4. Criado repositório GitHub público `https://github.com/xfox26/eumt-lsp` com remote `origin`.
   5. Criados `AGENTS.md` (+ symlinks `CLAUDE.md`, `GEMINI.md`), `.gitignore`, `README.md` e toda a estrutura `project_docs/`.
 - **Pendências:** Respostas do usuário para as `open_questions` registradas em `project_docs/STATE.json`.
+
+## 2027-01-01 — Fase 0 (cont.): Decisões confirmadas e Node.js LTS instalado
+- **Ações realizadas:**
+  1. Registradas decisões `[ADR-003]` (usar `ext/json` atrás de adaptador modular), `[ADR-005]` (tags `.eup` reais do `eu-web`; `<%--...%>` é `<%` com comentário Euphoria), `[ADR-006]` (alinhamento estrito a `threadEU/source/keylist.e`) e `[ADR-007]` (Node.js via `nvm`).
+  2. Instalados `nvm v0.42.0`, Node.js LTS `v26.15.1` e `npm 11.21.3` em `~/.nvm` (default alias `lts/*`). `[RISK-001]` resolvido.
+  3. Atualizados `CONTEXT.md`, `STATE.json`, `DECISIONS.md`, `BUGS.md` e `CHANGELOG.jsonl`.
+- **Pendências:** Aguardar escolha do usuário sobre **layout do repositório/monorepo** e **licença**.

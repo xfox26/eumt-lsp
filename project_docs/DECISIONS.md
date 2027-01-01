@@ -18,18 +18,36 @@ Formato: `[ADR-NNN] Título` — Data, Status (`proposta` | `aceita` | `rejeitad
 - **Decisão:** Adotar `AGENTS.md` na raiz (com symlinks `CLAUDE.md` e `GEMINI.md`) e `project_docs/` com arquivos objetivos inspirados no padrão de `threadEU`, mantendo uma cópia de referência `SPEC_INITIAL.md` dentro do repo.
 - **Consequências:** Qualquer agente que entre no repositório tem onboarding imediato sem depender do arquivo em `D:\`.
 
-### `[ADR-003]` Uso de `eu-json` vs JSON puro no `eumt-lsp`
+### `[ADR-003]` Uso de `ext/json` (`eu-json`) atrás de adaptador modular
 - **Data:** 2027-01-01
-- **Status:** proposta (aguardando confirmação do usuário)
-- **Contexto:** `ext/json` (`eu-json`, baseado em `yyjson`) já está instalado no bundle local do `threaded_euphoria`, mas exige `libeujson.so`/`eujson.dll` em runtime caso não seja embutido ou caso o usuário rode sob OpenEuphoria 4.2 vanilla.
-- **Alternativas:**
-  - (A) Usar `ext/json/json.e` diretamente (mais rápido, já disponível no ecossistema, segue a spec inicial).
-  - (B) Implementar parser/serializer JSON mínimo em Euphoria puro (zero dependência nativa, roda até em OE 4.2 vanilla sem bundle).
-  - (C) Começar com `ext/json` em `eumt-lsp` (e decidir portabilidade standalone depois).
-- **Decisão:** Pendente de resposta do usuário.
+- **Status:** aceita
+- **Contexto:** `ext/json` (`eu-json`, baseado em `yyjson`) já está instalado no bundle local do `threaded_euphoria`, mas exige `libeujson.so`/`eujson.dll` em runtime (o que poderia limitar uso futuro sem bundle).
+- **Decisão:** Usar `ext/json/json.e` isolado atrás de um módulo adaptador fino (ex.: `src/json_adapter.e`) expondo apenas as operações de `json_decode` / `json_encode` / helpers necessários ao `rpc.e`.
+- **Consequências:** Desempenho imediato com `eu-json` e troca limpa para implementação em Euphoria puro no futuro, se necessário, sem alterar `rpc.e` nem os provedores LSP.
 
 ### `[ADR-004]` Branch padrão `master` e repositório público `xfox26/eumt-lsp`
 - **Data:** 2027-01-01
-- **Status:** aceita (pode ser alterada para privada se o usuário preferir)
+- **Status:** aceita (pode ser revisada junto com layout/licença)
 - **Contexto:** Todos os 13 repositórios existentes de `xfox26` são públicos e o `git config` local define `init.defaultbranch=master`.
 - **Decisão:** Criado `https://github.com/xfox26/eumt-lsp` como repositório público com branch padrão `master`.
+
+### `[ADR-005]` Tags `.eup` alinhadas exatamente ao `eu-web` real
+- **Data:** 2027-01-01
+- **Status:** aceita
+- **Contexto:** Divergência `[DIFF-001]` entre `SPEC_INITIAL.md` (`<%-`, `<%#`) e `eu-web/include/ext/web/compiler.e`.
+- **Decisão:** Suportar apenas as 4 tags reais do `eu-web`: `<% ... %>`, `<%= ... %>`, `<%== ... %>` e `<%@ include "..." %>`. Comentários em template como `<%--comentario%>` são apenas tags `<% ... %>` contendo um comentário Euphoria `--`. Não adicionar `<%-` nem `<%#`.
+- **Consequências:** Paridade 100% entre `eu-web`, `eup_virtual.e` e `euphoriamt-eup.tmLanguage.json`.
+
+### `[ADR-006]` Keywords e built-ins alinhados a `threadEU/source/keylist.e`
+- **Data:** 2027-01-01
+- **Status:** aceita
+- **Contexto:** Divergência `[DIFF-002]` (`try`/`catch`/`finally`/`throw` não são keywords do compilador/interpretador).
+- **Decisão:** Usar `threadEU/source/keylist.e` como fonte autoritativa para gramática TextMate, `lexer.e` e `builtins_db.e`. Oferecer snippet para isolamento de erro via `std/try.e` (`try_call`/`try_proc`).
+- **Consequências:** Evita falsos destaques de sintaxe e mantém o lexer/DB sincronizado com o runtime real.
+
+### `[ADR-007]` Toolchain Node.js gerenciada via `nvm` no WSL2
+- **Data:** 2027-01-01
+- **Status:** aceita
+- **Contexto:** `[RISK-001]` — Node.js/npm não estavam disponíveis no WSL2.
+- **Decisão:** Instalado `nvm v0.42.0` em `~/.nvm` com Node.js LTS `v26.15.1` (`npm 11.21.3`) como default. Pacotes de build (`typescript`, `@vscode/vsce`, etc.) devem ficar como `devDependencies` em `eumt-vscode/`.
+- **Consequências:** Zero uso de `sudo`, versões reproduzíveis e isoladas por usuário.

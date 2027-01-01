@@ -5,7 +5,7 @@ Legenda: `[BUG-NNN]` (bug real) · `[RISK-NNN]` (risco/bloqueio) · `[DIFF-NNN]`
 ---
 
 ### `[DIFF-001]` Tags `.eup` em `SPEC_INITIAL.md` diferem do `eu-web` real
-- **Status:** aberto (aguardando confirmação do usuário)
+- **Status:** resolvido (`[ADR-005]`) — seguir apenas tags reais do `eu-web` (`<%`, `<%=`, `<%==`, `<%@ include %>`)
 - **Descoberto em:** 2027-01-01
 - **Evidência:** `/home/doug/eu-web/include/ext/web/compiler.e` (linhas 5–8, 154, 331–405)
 - **Detalhes:**
@@ -20,7 +20,7 @@ Legenda: `[BUG-NNN]` (bug real) · `[RISK-NNN]` (risco/bloqueio) · `[DIFF-NNN]`
 - **Ação recomendada:** Suportar os 4 formatos reais do `eu-web` (`<%`, `<%=`, `<%==`, `<%@ include %>`) e confirmar se `<%#` / `<%-` devem ser ignorados ou aceitos como bônus.
 
 ### `[DIFF-002]` `try`/`catch`/`finally`/`throw` não são keywords em `threaded_euphoria`
-- **Status:** aberto (aguardando confirmação do usuário)
+- **Status:** resolvido (`[ADR-006]`) — alinhar estritamente com `threadEU/source/keylist.e`
 - **Descoberto em:** 2027-01-01
 - **Evidência:** `/home/doug/threadEU/source/keylist.e` (linhas 28–70)
 - **Detalhes:**
@@ -39,7 +39,7 @@ Legenda: `[BUG-NNN]` (bug real) · `[RISK-NNN]` (risco/bloqueio) · `[DIFF-NNN]`
 - **Ação recomendada:** Manter o monorepo na raiz de `/home/doug/eumt-lsp/` com `eumt-lsp/` e `eumt-vscode/` como subpastas.
 
 ### `[RISK-001]` Node.js / npm / vsce ausentes no ambiente WSL2
-- **Status:** aberto (bloqueador para build TypeScript e `.vsix`)
+- **Status:** resolvido (`[ADR-007]`) — instalados `nvm v0.42.0`, Node.js `v26.15.1` (LTS) e `npm 11.21.3` em `~/.nvm`
 - **Descoberto em:** 2027-01-01
 - **Evidência:** `node: command not found`, `npm: command not found`, `/mnt/c/Program Files/nodejs` inexistente.
 - **Impacto:** Os JSONs da Fase 1 (TextMate/snippets/`language-configuration.json`) podem ser escritos sem Node, mas compilar `src/*.ts` (`tsc`/`esbuild`), rodar testes unitários TS (`exerr.ts`) e empacotar `.vsix` (`vsce`) exigem Node.js/npm.
