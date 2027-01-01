@@ -153,3 +153,14 @@
 ## 2027-01-01 — Encerramento de `[UP-BUG-001]` (falso positivo)
 - Confirmado em `/home/doug/eu-web/docs/ext/web/ARCHITECTURE.md` (§6.1–6.2, linha 162) que `--` ignorar `%>` na mesma linha é o contrato oficial do `eu-web` (usar `<%-- comment\n%>` ou `<% /* comment */ %>`).
 - `[UP-BUG-001]` marcado como `descartado` em `UPSTREAM_FEEDBACK.md`; `ROADMAP.md`, `STATE.json`, `INSIGHTS.md` e comentário de `tests/test_eup_virtual.ex` atualizados. Zero pendências upstream abertas.
+
+## 2027-01-01 — Preparação para VS Code Marketplace / Open VSX + CI/CD
+- **Mudanças aplicadas:**
+  - Copiado ícone `/home/doug/EuArchive/public/logo-128.png` → `editors/vscode/images/icon.png` e referenciado em `package.json` (`icon`, `homepage`, `bugs`).
+  - Adicionado `esbuild` em `editors/vscode/` (`npm run bundle`, `vscode:prepublish`) e `node_modules/**` em `.vscodeignore` (`--no-dependencies`).
+  - Criado `editors/vscode/CHANGELOG.md` e enriquecido `editors/vscode/README.md`.
+  - Atualizado `scripts/build-vsix.sh` com suporte a `--target linux-x64|win32-x64` (empacotando binário + `lib/` específico da plataforma).
+  - Criados `.github/workflows/ci.yml` (push/PR em `master`) e `.github/workflows/release.yml` (tags `v*`: builds Linux/Windows, GitHub Release automático e publish condicional para Marketplace via `VSCE_PAT` e Open VSX via `OVSX_TOKEN`).
+- **Validação:**
+  - `./scripts/build-vsix.sh --target linux-x64` → `build/eumt-vscode-linux-x64.vsix` (**18 files, 637 KB, 0 warnings**).
+  - `./scripts/build-vsix.sh --target win32-x64` → `build/eumt-vscode-win32-x64.vsix` (**18 files, 820 KB, 0 warnings**).

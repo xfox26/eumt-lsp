@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  lsp-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Threaded Euphoria bundle (linux-x64)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/eu-bundle
+          gh release download --repo xfox26/threaded_euphoria \
+            --pattern 'threaded-euphoria-bundle-4.2.0-linux-x64-*.tar.gz' \
+            --dir /tmp/eu-bundle
+          mkdir -p "$HOME/.local/opt/threaded-euphoria"
+          tar -xzf /tmp/eu-bundle/threaded-euphoria-bundle-4.2.0-linux-x64-*.tar.gz \
+            --strip-components=1 -C "$HOME/.local/opt/threaded-euphoria"
+          echo "$HOME/.local/opt/threaded-euphoria/bin" >> "$GITHUB_PATH"
+
+      - name: Run Euphoria MT unit tests
+        run: |
+          eui -v
+          eui -batch -test -no-exerr src/main.ex
+          eutest -verbose tests/test_*.ex
+
+      - name: Build eumt-lsp (linux-x64) and run E2E
+        env:
+          EUJSON_LIB: /home/runner/.local/opt/threaded-euphoria/lib/libeujson.so
+          USE_CCACHE: "0"
+        run: |
+          ./scripts/build-lsp.sh --platform linux-x64
+          node scripts/e2e-test.mjs ./build/linux-x64/eumt-lsp
+
+  vscode-extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: editors/vscode/package-lock.json
+
+      - name: Install Threaded Euphoria (for --dump-builtins parity)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/eu-bundle
+          gh release download --repo xfox26/threaded_euphoria \
+            --pattern 'threaded-euphoria-bundle-4.2.0-linux-x64-*.tar.gz' \
+            --dir /tmp/eu-bundle
+          mkdir -p "$HOME/.local/opt/threaded-euphoria"
+          tar -xzf /tmp/eu-bundle/threaded-euphoria-bundle-4.2.0-linux-x64-*.tar.gz \
+            --strip-components=1 -C "$HOME/.local/opt/threaded-euphoria"
+          echo "$HOME/.local/opt/threaded-euphoria/bin" >> "$GITHUB_PATH"
+
+      - name: Compile, bundle, test, and validate VS Code extension
+        working-directory: editors/vscode
+        run: |
+          npm ci
+          npm run compile
+          npm run bundle
+          npm test
+          npm run validate

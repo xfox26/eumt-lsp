@@ -4,7 +4,12 @@
   "description": "Language support, syntax highlighting (.e/.ex/.eup), runner, ex.err diagnostics, and LSP integration for Threaded Euphoria (Euphoria MT) and OpenEuphoria 4.2.",
   "version": "0.1.0",
   "publisher": "xfox26",
+  "icon": "images/icon.png",
   "license": "MIT",
+  "homepage": "https://github.com/xfox26/eumt-lsp",
+  "bugs": {
+    "url": "https://github.com/xfox26/eumt-lsp/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/xfox26/eumt-lsp.git"
@@ -188,6 +193,8 @@
   },
   "scripts": {
     "compile": "tsc -p ./",
+    "bundle": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=out/extension.js --minify",
+    "vscode:prepublish": "npm run bundle",
     "watch": "tsc -watch -p ./",
     "test": "node --test ./test/*.test.ts",
     "validate": "node ./scripts/validate-grammars.mjs"
@@ -195,6 +202,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/vscode": "^1.85.0",
+    "esbuild": "^0.28.2",
     "typescript": "^7.1.2",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.4.1"

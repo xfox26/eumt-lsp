@@ -1,0 +1,136 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-vsix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x64
+            lsp_platform: linux-x64
+          - os: windows-latest
+            target: win32-x64
+            lsp_platform: windows-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: editors/vscode/package-lock.json
+
+      - name: Install Threaded Euphoria bundle (Linux)
+        if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/eu-bundle "$HOME/.local/opt/threaded-euphoria"
+          gh release download --repo xfox26/threaded_euphoria \
+            --pattern 'threaded-euphoria-bundle-4.2.0-linux-x64-*.tar.gz' \
+            --dir /tmp/eu-bundle
+          tar -xzf /tmp/eu-bundle/threaded-euphoria-bundle-4.2.0-linux-x64-*.tar.gz \
+            --strip-components=1 -C "$HOME/.local/opt/threaded-euphoria"
+          echo "$HOME/.local/opt/threaded-euphoria/bin" >> "$GITHUB_PATH"
+          echo "EUJSON_LIB=$HOME/.local/opt/threaded-euphoria/lib/libeujson.so" >> "$GITHUB_ENV"
+
+      - name: Install Threaded Euphoria bundle (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\eu-bundle", "$env:RUNNER_TEMP\eu" | Out-Null
+          gh release download --repo xfox26/threaded_euphoria `
+            --pattern 'threaded-euphoria-bundle-4.2.0-windows-x64-*.zip' `
+            --dir "$env:RUNNER_TEMP\eu-bundle"
+          $zip = Get-ChildItem "$env:RUNNER_TEMP\eu-bundle\*.zip" | Select-Object -First 1
+          Expand-Archive -Path $zip.FullName -DestinationPath "$env:RUNNER_TEMP\eu-raw" -Force
+          $inner = Get-ChildItem "$env:RUNNER_TEMP\eu-raw" | Select-Object -First 1
+          Copy-Item -Path "$($inner.FullName)\*" -Destination "$env:RUNNER_TEMP\eu" -Recurse -Force
+          "$env:RUNNER_TEMP\eu\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "EUJSON_LIB=$env:RUNNER_TEMP\eu\lib\eujson.dll" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Build eumt-lsp (Linux)
+        if: runner.os == 'Linux'
+        env:
+          USE_CCACHE: "0"
+        run: |
+          ./scripts/build-lsp.sh --platform linux-x64
+          node scripts/e2e-test.mjs ./build/linux-x64/eumt-lsp
+
+      - name: Build eumt-lsp.exe (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "build\windows-x64\lib", "build\work-win" | Out-Null
+          Push-Location "build\work-win"
+          euc -con -arch X86_64 -c "$env:GITHUB_WORKSPACE\eu.cfg" -build-dir "$env:GITHUB_WORKSPACE\build\work-win\c_build" `
+            -o "$env:GITHUB_WORKSPACE\build\windows-x64\eumt-lsp.exe" "$env:GITHUB_WORKSPACE\src\main.ex"
+          Pop-Location
+          Copy-Item -Path "$env:EUJSON_LIB" -Destination "build\windows-x64\lib\eujson.dll" -Force
+          & ".\build\windows-x64\eumt-lsp.exe" --version
+
+      - name: Install extension dependencies
+        working-directory: editors/vscode
+        run: npm ci
+
+      - name: Package platform-specific VSIX
+        shell: bash
+        run: |
+          ./scripts/build-vsix.sh --target ${{ matrix.target }}
+
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsix-${{ matrix.target }}
+          path: build/eumt-vscode-${{ matrix.target }}.vsix
+
+  publish:
+    needs: build-vsix
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Create GitHub Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*.vsix
+          generate_release_notes: true
+
+      - name: Publish to VS Code Marketplace
+        if: startsWith(github.ref, 'refs/tags/v') && env.VSCE_PAT != ''
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          for f in artifacts/*.vsix; do
+            npx --yes @vscode/vsce publish --packagePath "$f" -p "$VSCE_PAT"
+          done
+
+      - name: Publish to Open VSX Registry
+        if: startsWith(github.ref, 'refs/tags/v') && env.OVSX_TOKEN != ''
+        env:
+          OVSX_TOKEN: ${{ secrets.OVSX_TOKEN }}
+        run: |
+          for f in artifacts/*.vsix; do
+            npx --yes ovsx publish "$f" -p "$OVSX_TOKEN"
+          done
