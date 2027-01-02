@@ -164,3 +164,8 @@
 - **Validação:**
   - `./scripts/build-vsix.sh --target linux-x64` → `build/eumt-vscode-linux-x64.vsix` (**18 files, 637 KB, 0 warnings**).
   - `./scripts/build-vsix.sh --target win32-x64` → `build/eumt-vscode-win32-x64.vsix` (**18 files, 820 KB, 0 warnings**).
+
+## 2027-01-01 — Release oficial `v0.1.0` verde sobre `EuphoriaMT v1.0.0`
+- Migrados `.github/workflows/ci.yml` e `release.yml` para `xfox26/EuphoriaMT` (`v1.0.0`) e cross-compile `win32-x64` via MinGW MSVCRT no `ubuntu-latest` (`[UP-BUG-002]` registrado).
+- Run `53223137875` **100% verde**: `eumt-vscode-linux-x64.vsix` (638 KB) e `eumt-vscode-win32-x64.vsix` (840 KB) publicados no Release `v0.1.0`.
+- Atualizados `README.md` completo, metadados do repositório GitHub (`description`, `homepage`, `topics`) e notas do Release `v0.1.0`.
