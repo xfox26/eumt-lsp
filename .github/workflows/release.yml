@@ -19,13 +19,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            target: linux-x64
+          - target: linux-x64
             lsp_platform: linux-x64
-          - os: windows-latest
-            target: win32-x64
+          - target: win32-x64
             lsp_platform: windows-x64
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -35,8 +33,13 @@ jobs:
           cache: npm
           cache-dependency-path: editors/vscode/package-lock.json
 
-      - name: Install Euphoria MT bundle (Linux)
-        if: runner.os == 'Linux'
+      - name: Install MinGW-w64 cross-compiler (for win32-x64)
+        if: matrix.target == 'win32-x64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
+
+      - name: Install Euphoria MT bundle (linux-x64 translator + libs)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -47,51 +50,43 @@ jobs:
           tar -xzf /tmp/eu-bundle/euphoriamt-bundle-*-linux-x64-*.tar.gz \
             --strip-components=1 -C "$HOME/.local/opt/euphoriamt"
           echo "$HOME/.local/opt/euphoriamt/bin" >> "$GITHUB_PATH"
-          echo "EUJSON_LIB=$HOME/.local/opt/euphoriamt/lib/libeujson.so" >> "$GITHUB_ENV"
+          echo "EUJSON_LINUX_LIB=$HOME/.local/opt/euphoriamt/lib/libeujson.so" >> "$GITHUB_ENV"
 
-      - name: Install Euphoria MT bundle (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
+      - name: Download Euphoria MT Windows runtime (eu.a + eujson.dll)
+        if: matrix.target == 'win32-x64'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\eu-bundle", "$env:RUNNER_TEMP\eu" | Out-Null
-          gh release download "$env:EUMT_RELEASE_TAG" --repo "$env:EUMT_REPO" `
-            --pattern 'euphoriamt-bundle-*-windows-x64-*.zip' `
-            --dir "$env:RUNNER_TEMP\eu-bundle"
-          $zip = Get-ChildItem "$env:RUNNER_TEMP\eu-bundle\*.zip" | Select-Object -First 1
-          Expand-Archive -Path $zip.FullName -DestinationPath "$env:RUNNER_TEMP\eu-raw" -Force
-          $inner = Get-ChildItem "$env:RUNNER_TEMP\eu-raw" | Select-Object -First 1
-          Copy-Item -Path "$($inner.FullName)\*" -Destination "$env:RUNNER_TEMP\eu" -Recurse -Force
-          "$env:RUNNER_TEMP\eu\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          "EUJSON_LIB=$env:RUNNER_TEMP\eu\lib\eujson.dll" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          mkdir -p /tmp/eu-win-bundle /tmp/eu-win
+          gh release download "${{ env.EUMT_RELEASE_TAG }}" --repo "${{ env.EUMT_REPO }}" \
+            --pattern 'euphoriamt-bundle-*-windows-x64-*.zip' \
+            --dir /tmp/eu-win-bundle
+          unzip -q /tmp/eu-win-bundle/euphoriamt-bundle-*-windows-x64-*.zip -d /tmp/eu-win-raw
+          mv /tmp/eu-win-raw/*/* /tmp/eu-win/
+          echo "THREADEU_WIN_LIB=/tmp/eu-win/bin/eu.a" >> "$GITHUB_ENV"
+          echo "EUJSON_WIN_LIB=/tmp/eu-win/lib/eujson.dll" >> "$GITHUB_ENV"
 
-      - name: Build eumt-lsp (Linux)
-        if: runner.os == 'Linux'
+      - name: Build eumt-lsp (linux-x64)
+        if: matrix.target == 'linux-x64'
         env:
           USE_CCACHE: "0"
         run: |
-          ./scripts/build-lsp.sh --platform linux-x64
+          EUJSON_LIB="$EUJSON_LINUX_LIB" ./scripts/build-lsp.sh --platform linux-x64
           node scripts/e2e-test.mjs ./build/linux-x64/eumt-lsp
 
-      - name: Build eumt-lsp.exe (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
+      - name: Cross-compile eumt-lsp.exe (win32-x64, MSVCRT)
+        if: matrix.target == 'win32-x64'
+        env:
+          USE_CCACHE: "0"
         run: |
-          New-Item -ItemType Directory -Force -Path "build\windows-x64\lib", "build\work-win" | Out-Null
-          Push-Location "build\work-win"
-          euc -con -arch X86_64 -c "$env:GITHUB_WORKSPACE\eu.cfg" -build-dir "$env:GITHUB_WORKSPACE\build\work-win\c_build" `
-            -o "$env:GITHUB_WORKSPACE\build\windows-x64\eumt-lsp.exe" "$env:GITHUB_WORKSPACE\src\main.ex"
-          Pop-Location
-          Copy-Item -Path "$env:EUJSON_LIB" -Destination "build\windows-x64\lib\eujson.dll" -Force
-          & ".\build\windows-x64\eumt-lsp.exe" --version
+          EUJSON_LIB="$EUJSON_WIN_LIB" ./scripts/build-lsp.sh --platform windows-x64
+          ls -lh ./build/windows-x64/eumt-lsp.exe ./build/windows-x64/lib/eujson.dll
 
       - name: Install extension dependencies
         working-directory: editors/vscode
         run: npm ci
 
       - name: Package platform-specific VSIX
-        shell: bash
         run: |
           ./scripts/build-vsix.sh --target ${{ matrix.target }}
 

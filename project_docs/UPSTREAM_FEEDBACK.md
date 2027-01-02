@@ -13,6 +13,21 @@
 
 ## Bugs Upstream
 
+### `[UP-BUG-002]` `EuphoriaMT` `v1.0.0` `windows-x64` `bin/eu.a` (MSVCRT) não linka no `windows-latest` (GCC 15.2 UCRT)
+- **Status:** aberto
+- **Alvo:** `EuphoriaMT` (release `windows-x64` / `bin/eu.a`)
+- **Versão verificada:** `EuphoriaMT v1.0.0` (`322923e`)
+- **Evidência:** GitHub Actions `windows-latest` run `53222735217`:
+  ```text
+  C:/mingw64/bin/.../x86_64-w64-mingw32/bin/ld.exe:
+    D:/a/_temp/eu/bin/eu.a(be_runtime.o): undefined reference to `_setjmp'
+    D:/a/_temp/eu/bin/eu.a(be_runtime.o): undefined reference to `__imp___argc'
+    D:/a/_temp/eu/bin/eu.a(be_thread.o): undefined reference to `_setjmp'
+  ```
+- **Causa:** `eu.a` do bundle foi cross-compilado contra `MSVCRT` (Debian MinGW), enquanto o `C:/mingw64` (GCC 15.2.0) pré-instalado no `windows-latest` usa `UCRT`.
+- **Impacto no `eumt-lsp`:** Contornado em `.github/workflows/release.yml` fazendo cross-compile de `win32-x64` no `ubuntu-latest` com `gcc-mingw-w64-x86-64` (MSVCRT).
+- **Sugestão:** Gerar/empacotar `eu.a` `windows-x64` com `UCRT` (ex.: direto no `windows-latest`) ou documentar o CRT exigido (`MSVCRT`) no guia de instalação Windows.
+
 ### `[UP-BUG-001]` `eu-web` `find_tag_end()` permite que comentário `--` engula `%>` na mesma linha (`<%-- comment %>`)
 - **Status:** descartado *(falso positivo — comportamento intencional e documentado em `eu-web/docs/ext/web/ARCHITECTURE.md` §6.1–6.2)*
 - **Alvo:** `eu-web` (`include/ext/web/compiler.e`, função `find_tag_end()`, linhas 129–174)
