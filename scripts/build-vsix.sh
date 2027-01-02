@@ -2,10 +2,13 @@
 set -euo pipefail
 
 # Compile, bundle (esbuild), test, validate, and package the VS Code extension (.vsix).
-# Supports platform-specific VSIX builds matching VS Code Marketplace / Open VSX targets.
+#
+# By default, builds a SINGLE UNIVERSAL VSIX (`build/eumt-vscode.vsix`) bundling both
+# `linux-x64` and `win32-x64` native binaries under `bin/<platform>-<arch>/`.
+# Pass `--target linux-x64|win32-x64` only if a single-platform VSIX is desired.
 #
 # Usage:
-#   ./scripts/build-vsix.sh [--target linux-x64|win32-x64] [--out <path>]
+#   ./scripts/build-vsix.sh [--universal | --target linux-x64|win32-x64] [--out <path>]
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 VSCODE_DIR="${ROOT_DIR}/editors/vscode"
@@ -14,6 +17,10 @@ VSIX_OUT=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --universal)
+      TARGET=""
+      shift
+      ;;
     --target)
       TARGET="$2"
       shift 2
@@ -37,38 +44,46 @@ if [[ -f "${HOME}/.nvm/nvm.sh" ]]; then
   . "${HOME}/.nvm/nvm.sh"
 fi
 
-# If a target is specified, stage the matching built LSP binary + lib/ into editors/vscode/bin/
+stage_platform() {
+  local lsp_plat="$1"
+  local vs_target="$2"
+  local bin_name="$3"
+  local lib_name="$4"
+  local dest_dir="$5"
+
+  local src_bin="${ROOT_DIR}/build/${lsp_plat}/${bin_name}"
+  local src_lib="${ROOT_DIR}/build/${lsp_plat}/lib/${lib_name}"
+  if [[ ! -f "${src_bin}" ]]; then
+    echo "ERROR: Built binary not found: ${src_bin}" >&2
+    echo "Run ./scripts/build-lsp.sh --platform ${lsp_plat} first." >&2
+    exit 1
+  fi
+  mkdir -p "${dest_dir}/lib"
+  cp "${src_bin}" "${dest_dir}/"
+  if [[ -f "${src_lib}" ]]; then
+    cp "${src_lib}" "${dest_dir}/lib/"
+  fi
+  echo "Staged ${vs_target} binary + lib into ${dest_dir}/"
+}
+
+rm -rf "${VSCODE_DIR}/bin"
 if [[ -n "${TARGET}" ]]; then
   case "${TARGET}" in
     linux-x64)
-      LSP_PLAT="linux-x64"
-      BIN_NAME="eumt-lsp"
-      LIB_NAME="libeujson.so"
+      stage_platform "linux-x64" "linux-x64" "eumt-lsp" "libeujson.so" "${VSCODE_DIR}/bin"
       ;;
     win32-x64)
-      LSP_PLAT="windows-x64"
-      BIN_NAME="eumt-lsp.exe"
-      LIB_NAME="eujson.dll"
+      stage_platform "windows-x64" "win32-x64" "eumt-lsp.exe" "eujson.dll" "${VSCODE_DIR}/bin"
       ;;
     *)
       echo "Unsupported target: ${TARGET} (expected linux-x64 or win32-x64)" >&2
       exit 1
       ;;
   esac
-
-  SRC_BIN="${ROOT_DIR}/build/${LSP_PLAT}/${BIN_NAME}"
-  SRC_LIB="${ROOT_DIR}/build/${LSP_PLAT}/lib/${LIB_NAME}"
-  if [[ ! -f "${SRC_BIN}" ]]; then
-    echo "ERROR: Built binary not found: ${SRC_BIN}" >&2
-    echo "Run ./scripts/build-lsp.sh --platform ${LSP_PLAT} first." >&2
-    exit 1
-  fi
-  rm -rf "${VSCODE_DIR}/bin"
-  mkdir -p "${VSCODE_DIR}/bin/lib"
-  cp "${SRC_BIN}" "${VSCODE_DIR}/bin/"
-  if [[ -f "${SRC_LIB}" ]]; then
-    cp "${SRC_LIB}" "${VSCODE_DIR}/bin/lib/"
-  fi
+else
+  # Universal VSIX: include both linux-x64 and win32-x64 binaries
+  stage_platform "linux-x64" "linux-x64" "eumt-lsp" "libeujson.so" "${VSCODE_DIR}/bin/linux-x64"
+  stage_platform "windows-x64" "win32-x64" "eumt-lsp.exe" "eujson.dll" "${VSCODE_DIR}/bin/win32-x64"
 fi
 
 cd "${VSCODE_DIR}"

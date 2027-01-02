@@ -169,3 +169,7 @@
 - Migrados `.github/workflows/ci.yml` e `release.yml` para `xfox26/EuphoriaMT` (`v1.0.0`) e cross-compile `win32-x64` via MinGW MSVCRT no `ubuntu-latest` (`[UP-BUG-002]` registrado).
 - Run `53223137875` **100% verde**: `eumt-vscode-linux-x64.vsix` (638 KB) e `eumt-vscode-win32-x64.vsix` (840 KB) publicados no Release `v0.1.0`.
 - Atualizados `README.md` completo, metadados do repositório GitHub (`description`, `homepage`, `topics`) e notas do Release `v0.1.0`.
+
+## 2027-01-01 — Mudança para `.vsix` único universal (Linux + Windows)
+- `editors/vscode/src/extension.ts` resolve automaticamente `bin/${process.platform}-${process.arch}/eumt-lsp[.exe]` (mantendo fallback `bin/` e `eui src/main.ex`).
+- `scripts/build-vsix.sh` e `.github/workflows/release.yml` agora geram um único `build/eumt-vscode.vsix` universal (**20 arquivos, 1,29 MB, 0 warnings**).

@@ -14,15 +14,7 @@ env:
   EUMT_RELEASE_TAG: v1.0.0
 
 jobs:
-  build-vsix:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: linux-x64
-            lsp_platform: linux-x64
-          - target: win32-x64
-            lsp_platform: windows-x64
+  build-and-publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,16 +26,15 @@ jobs:
           cache-dependency-path: editors/vscode/package-lock.json
 
       - name: Install MinGW-w64 cross-compiler (for win32-x64)
-        if: matrix.target == 'win32-x64'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
 
-      - name: Install Euphoria MT bundle (linux-x64 translator + libs)
+      - name: Install Euphoria MT bundles (linux-x64 + windows-x64 runtime)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/eu-bundle "$HOME/.local/opt/euphoriamt"
+          mkdir -p /tmp/eu-bundle "$HOME/.local/opt/euphoriamt" /tmp/eu-win-bundle /tmp/eu-win
           gh release download "${{ env.EUMT_RELEASE_TAG }}" --repo "${{ env.EUMT_REPO }}" \
             --pattern 'euphoriamt-bundle-*-linux-x64-*.tar.gz' \
             --dir /tmp/eu-bundle
@@ -52,12 +43,6 @@ jobs:
           echo "$HOME/.local/opt/euphoriamt/bin" >> "$GITHUB_PATH"
           echo "EUJSON_LINUX_LIB=$HOME/.local/opt/euphoriamt/lib/libeujson.so" >> "$GITHUB_ENV"
 
-      - name: Download Euphoria MT Windows runtime (eu.a + eujson.dll)
-        if: matrix.target == 'win32-x64'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p /tmp/eu-win-bundle /tmp/eu-win
           gh release download "${{ env.EUMT_RELEASE_TAG }}" --repo "${{ env.EUMT_REPO }}" \
             --pattern 'euphoriamt-bundle-*-windows-x64-*.zip' \
             --dir /tmp/eu-win-bundle
@@ -66,8 +51,7 @@ jobs:
           echo "THREADEU_WIN_LIB=/tmp/eu-win/bin/eu.a" >> "$GITHUB_ENV"
           echo "EUJSON_WIN_LIB=/tmp/eu-win/lib/eujson.dll" >> "$GITHUB_ENV"
 
-      - name: Build eumt-lsp (linux-x64)
-        if: matrix.target == 'linux-x64'
+      - name: Build eumt-lsp (linux-x64) and run E2E
         env:
           USE_CCACHE: "0"
         run: |
@@ -75,7 +59,6 @@ jobs:
           node scripts/e2e-test.mjs ./build/linux-x64/eumt-lsp
 
       - name: Cross-compile eumt-lsp.exe (win32-x64, MSVCRT)
-        if: matrix.target == 'win32-x64'
         env:
           USE_CCACHE: "0"
         run: |
@@ -86,50 +69,30 @@ jobs:
         working-directory: editors/vscode
         run: npm ci
 
-      - name: Package platform-specific VSIX
-        run: |
-          ./scripts/build-vsix.sh --target ${{ matrix.target }}
+      - name: Package universal VSIX (linux-x64 + win32-x64)
+        run: ./scripts/build-vsix.sh --universal
 
-      - name: Upload VSIX artifact
+      - name: Upload universal VSIX artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vsix-${{ matrix.target }}
-          path: build/eumt-vscode-${{ matrix.target }}.vsix
-
-  publish:
-    needs: build-vsix
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-          merge-multiple: true
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
+          name: eumt-vscode-universal
+          path: build/eumt-vscode.vsix
 
       - name: Create GitHub Release (on tag)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: artifacts/*.vsix
+          files: build/eumt-vscode.vsix
           generate_release_notes: true
 
       - name: Publish to VS Code Marketplace
         if: startsWith(github.ref, 'refs/tags/v') && env.VSCE_PAT != ''
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: |
-          for f in artifacts/*.vsix; do
-            npx --yes @vscode/vsce publish --packagePath "$f" -p "$VSCE_PAT"
-          done
+        run: npx --yes @vscode/vsce publish --packagePath build/eumt-vscode.vsix -p "$VSCE_PAT"
 
       - name: Publish to Open VSX Registry
         if: startsWith(github.ref, 'refs/tags/v') && env.OVSX_TOKEN != ''
         env:
           OVSX_TOKEN: ${{ secrets.OVSX_TOKEN }}
-        run: |
-          for f in artifacts/*.vsix; do
-            npx --yes ovsx publish "$f" -p "$OVSX_TOKEN"
-          done
+        run: npx --yes ovsx publish build/eumt-vscode.vsix -p "$OVSX_TOKEN"

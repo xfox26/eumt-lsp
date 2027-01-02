@@ -32,8 +32,19 @@ function resolveServerOptions(context: vscode.ExtensionContext): ServerOptions |
     };
   }
 
-  // 2. Bundled platform binary under editors/vscode/bin/
+  // 2. Bundled platform binary under editors/vscode/bin/<platform>-<arch>/ (universal VSIX)
+  //    or legacy editors/vscode/bin/ (platform-specific VSIX)
   const exeName = process.platform === 'win32' ? 'eumt-lsp.exe' : 'eumt-lsp';
+  const universalBin = context.asAbsolutePath(
+    path.join('bin', `${process.platform}-${process.arch}`, exeName)
+  );
+  if (fs.existsSync(universalBin)) {
+    return {
+      command: universalBin,
+      args: extraArgs,
+      transport: TransportKind.stdio
+    };
+  }
   const bundledBin = context.asAbsolutePath(path.join('bin', exeName));
   if (fs.existsSync(bundledBin)) {
     return {
