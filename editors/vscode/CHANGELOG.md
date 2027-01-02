@@ -2,6 +2,18 @@
 
 All notable changes to the **Euphoria MT** VS Code extension (`eumt-vscode`) are documented in this file.
 
+## [0.1.1] - 2027-01-02
+
+### Added
+- Single universal VSIX bundling both `linux-x64` and `win32-x64` native binaries under `bin/<platform>-<arch>/`.
+- GitHub Alert callout formatting (`> [!WARNING]`, `CAUTION`, `IMPORTANT`, `TIP`, `NOTE`) in Hover, Completion, and Signature Help.
+- Clickable `[Docs ↗](https://docs.euphoriamt.org/...)` links in Hover for built-ins, standard library modules, and bundle extensions.
+- `scripts/sync-builtins-from-docs.py` synchronizing `src/builtins_db.e` (99 entries) directly from Euphoria MT `docs-index.json`.
+
+### Fixed
+- `collect_docblock()` now stops cleanly at `--****` section headers, tolerates 1 blank line after `--**` blocks, and preserves fenced code indentation.
+- `signatureHelp` trims `**Example`, `**See Also`, and fenced code blocks to keep popups concise.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added

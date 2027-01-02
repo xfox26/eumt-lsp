@@ -26,7 +26,7 @@ include providers/navigation.e
 include providers/diagnostics.e
 
 constant SERVER_NAME = "eumt-lsp"
-constant SERVER_VERSION = "0.1.0"
+constant SERVER_VERSION = "0.1.1"
 
 integer g_shutdown_requested = 0
 integer g_initialized = 0

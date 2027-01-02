@@ -2,7 +2,7 @@
   "name": "eumt-vscode",
   "displayName": "Euphoria MT",
   "description": "Language support, syntax highlighting (.e/.ex/.eup), runner, ex.err diagnostics, and LSP integration for Euphoria MT and OpenEuphoria 4.2.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "EuphoriaMT",
   "icon": "images/icon.png",
   "license": "MIT",
