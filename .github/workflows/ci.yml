@@ -7,6 +7,7 @@ on:
     branches: [master]
 
 env:
+  EUMT_REPO: xfox26/EuphoriaMT
   EUMT_RELEASE_TAG: v1.0.0
 
 jobs:
@@ -24,11 +25,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/eu-bundle
-          gh release download "${{ env.EUMT_RELEASE_TAG }}" --repo xfox26/EuphoriaMT \
-            --pattern 'euphoriamt-bundle-1.0.0-linux-x64-*.tar.gz' \
+          gh release download "${{ env.EUMT_RELEASE_TAG }}" --repo "${{ env.EUMT_REPO }}" \
+            --pattern 'euphoriamt-bundle-*-linux-x64-*.tar.gz' \
             --dir /tmp/eu-bundle
           mkdir -p "$HOME/.local/opt/euphoriamt"
-          tar -xzf /tmp/eu-bundle/euphoriamt-bundle-1.0.0-linux-x64-*.tar.gz \
+          tar -xzf /tmp/eu-bundle/euphoriamt-bundle-*-linux-x64-*.tar.gz \
             --strip-components=1 -C "$HOME/.local/opt/euphoriamt"
           echo "$HOME/.local/opt/euphoriamt/bin" >> "$GITHUB_PATH"
 
@@ -62,11 +63,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/eu-bundle
-          gh release download "${{ env.EUMT_RELEASE_TAG }}" --repo xfox26/EuphoriaMT \
-            --pattern 'euphoriamt-bundle-1.0.0-linux-x64-*.tar.gz' \
+          gh release download "${{ env.EUMT_RELEASE_TAG }}" --repo "${{ env.EUMT_REPO }}" \
+            --pattern 'euphoriamt-bundle-*-linux-x64-*.tar.gz' \
             --dir /tmp/eu-bundle
           mkdir -p "$HOME/.local/opt/euphoriamt"
-          tar -xzf /tmp/eu-bundle/euphoriamt-bundle-1.0.0-linux-x64-*.tar.gz \
+          tar -xzf /tmp/eu-bundle/euphoriamt-bundle-*-linux-x64-*.tar.gz \
             --strip-components=1 -C "$HOME/.local/opt/euphoriamt"
           echo "$HOME/.local/opt/euphoriamt/bin" >> "$GITHUB_PATH"
 

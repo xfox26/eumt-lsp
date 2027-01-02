@@ -3,7 +3,7 @@
   "repository": "https://github.com/xfox26/eumt-lsp",
   "default_branch": "master",
   "current_phase": "Fases 0–5 + adoção upstream concluídas (zero pendências upstream)",
-  "euphoria_runtime": "Threaded Euphoria Interpreter v4.2.0-threaded.11 release (68e070e, 2027-01-01)",
+  "euphoria_runtime": "Euphoria MT v1.0.0 (xfox26/EuphoriaMT release v1.0.0, 322923e)",
   "license": "MIT",
   "layout": "Option C (flattened LSP root: eu.cfg, src/, tests/ + editors/vscode/)",
   "last_updated": "2027-01-01",
