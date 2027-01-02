@@ -52,7 +52,7 @@ function make_item(sequence lbl, integer kind, sequence detail = "", sequence do
 	if length(doc) > 0 then
 		item = ja:obj_set(item, "documentation", ja:obj({
 			{"kind", "markdown"},
-			{"value", doc}
+			{"value", prov_common:format_doc_markdown(doc)}
 		}))
 	end if
 	return item

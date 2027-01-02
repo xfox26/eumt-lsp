@@ -137,4 +137,73 @@ if file_exists(try_path) then
 	test_true("real std/try.e try_or", length(find_sym(try_parsed[parser:DOC_SYMBOLS], "try_or")) > 0)
 end if
 
+-- Regression tests from EUMT_LSP_DOCS_HANDOFF.md
+-- 1. Hard boundary at `--****` (do not leak section heading above `--****` into routine below)
+sequence section_src =
+	"-- # Section Heading\n" &
+	"--****\n" &
+	"public procedure after_section()\n" &
+	"end procedure\n"
+sequence sec_parsed = parser:parse_source(section_src)
+sequence sec_sym = find_sym(sec_parsed[parser:DOC_SYMBOLS], "after_section")
+test_true("docblock stops at --**** (no section heading leak)", match("Section Heading", sec_sym[parser:SYM_DOC]) = 0)
+
+-- 2. Allow 1 blank line after `--**` docblock, preserve code fence indentation
+sequence gap_src =
+	"--** Summary line.\n" &
+	"-- ```euphoria\n" &
+	"-- if 1 then\n" &
+	"--     ? 42\n" &
+	"-- end if\n" &
+	"-- ```\n" &
+	"\n" &
+	"public function with_gap()\n" &
+	"\treturn 1\n" &
+	"end function\n"
+sequence gap_parsed = parser:parse_source(gap_src)
+sequence gap_sym = find_sym(gap_parsed[parser:DOC_SYMBOLS], "with_gap")
+test_true("docblock survives 1 blank line after --**", match("Summary line.", gap_sym[parser:SYM_DOC]) > 0)
+test_true("docblock preserves fenced code indentation", match("    ? 42", gap_sym[parser:SYM_DOC]) > 0)
+
+-- 3. Real std/thread.e & std/sequence.e GFM doc check
+sequence check_files = {
+	"/home/doug/threadEU/include/std/thread.e",
+	"/home/doug/threadEU/include/std/sequence.e"
+}
+for f = 1 to length(check_files) do
+	sequence cpath = check_files[f]
+	if file_exists(cpath) then
+		integer cf = open(cpath, "r")
+		sequence csrc = ""
+		object cln = gets(cf)
+		while sequence(cln) do
+			csrc &= cln
+			cln = gets(cf)
+		end while
+		close(cf)
+		sequence cparsed = parser:parse_source(csrc)
+		sequence csyms = cparsed[parser:DOC_SYMBOLS]
+		integer pub_routines = 0
+		integer with_doc = 0
+		integer creole_hits = 0
+		for i = 1 to length(csyms) do
+			sequence sym = csyms[i]
+			if equal(sym[parser:SYM_VISIBILITY], "public") and
+				find(sym[parser:SYM_KIND], {"function", "procedure", "type"}) > 0 then
+				pub_routines += 1
+				sequence sdoc = sym[parser:SYM_DOC]
+				if length(sdoc) > 0 then
+					with_doc += 1
+				end if
+				if match("<eucode>", sdoc) > 0 or match("[[:", sdoc) > 0 or match("<<LEVELTOC", sdoc) > 0 then
+					creole_hits += 1
+				end if
+			end if
+		end for
+		test_true(cpath & " has public routines", pub_routines > 0)
+		test_equal(cpath & " all public routines have SYM_DOC", pub_routines, with_doc)
+		test_equal(cpath & " zero legacy Creole markers", 0, creole_hits)
+	end if
+end for
+
 test_report()

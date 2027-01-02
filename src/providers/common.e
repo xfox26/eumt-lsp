@@ -154,6 +154,136 @@ public function basename(sequence p)
 	return norm
 end function
 
+constant MD_ALERTS = {
+	{"> [!WARNING]",   "> **⚠ Warning:**"},
+	{"> [!CAUTION]",   "> **⛔ Caution:**"},
+	{"> [!IMPORTANT]", "> **❗ Important:**"},
+	{"> [!TIP]",       "> **💡 Tip:**"},
+	{"> [!NOTE]",      "> **ℹ Note:**"}
+}
+
+--**
+-- Normalize GitHub Alert callout headers (`> [!WARNING]`, etc.) into readable
+-- Markdown blockquotes for VS Code / Neovim / Zed / Helix hover renderers.
+public function format_doc_markdown(sequence md)
+	if length(md) = 0 then
+		return ""
+	end if
+	sequence out = ""
+	integer start = 1
+	integer n = length(md)
+	for i = 1 to n + 1 do
+		if i > n or md[i] = '\n' then
+			sequence ln = ""
+			if i > start then
+				ln = md[start .. i - 1]
+			end if
+			sequence trimmed = text:trim_head(ln)
+			for a = 1 to length(MD_ALERTS) do
+				sequence tag = MD_ALERTS[a][1]
+				if length(trimmed) >= length(tag) and equal(trimmed[1 .. length(tag)], tag) then
+					sequence rest = trimmed[length(tag) + 1 .. $]
+					ln = MD_ALERTS[a][2] & rest
+					exit
+				end if
+			end for
+			if length(out) > 0 then
+				out &= "\n"
+			end if
+			out &= ln
+			start = i + 1
+		end if
+	end for
+	return out
+end function
+
+--**
+-- Compute a `docs.euphoriamt.org` URL anchor from a symbol name.
+public function docs_anchor(sequence sym_name)
+	if equal(sym_name, "?") then
+		return "q_print"
+	end if
+	sequence s = text:lower(sym_name)
+	sequence out = ""
+	for i = 1 to length(s) do
+		integer c = s[i]
+		if (c >= 'a' and c <= 'z') or (c >= '0' and c <= '9') or c = '_' then
+			out = append(out, c)
+		else
+			out = append(out, '_')
+		end if
+	end for
+	while length(out) > 0 and out[1] = '_' do
+		out = out[2 .. $]
+	end while
+	while length(out) > 0 and out[$] = '_' do
+		out = out[1 .. $ - 1]
+	end while
+	return out
+end function
+
+--**
+-- Build a clickable `https://docs.euphoriamt.org/...` URL for a built-in routine or type.
+public function docs_url_for_builtin(sequence sym_name)
+	sequence anchor = docs_anchor(sym_name)
+	if length(anchor) = 0 then
+		return ""
+	end if
+	return "https://docs.euphoriamt.org/builtins.html#" & anchor
+end function
+
+--**
+-- Build a clickable `https://docs.euphoriamt.org/...` URL for a stdlib or bundle
+-- extension file path. Returns `""` for user workspace files.
+public function docs_url_for_path(sequence file_path, sequence sym_name)
+	if length(file_path) = 0 or length(sym_name) = 0 then
+		return ""
+	end if
+	sequence norm = uri:normalize_slashes(file_path)
+	sequence anchor = docs_anchor(sym_name)
+	if length(anchor) = 0 then
+		return ""
+	end if
+
+	-- Standard library: .../include/std/... or .../include/euphoria/...
+	integer pos_std = match("/include/std/", norm)
+	integer pos_eu = match("/include/euphoria/", norm)
+	integer pos_ext = match("/include/ext/", norm)
+
+	if pos_std > 0 then
+		sequence rel = norm[pos_std + 9 .. $] -- `std/net/socket.e`
+		if length(rel) > 2 and equal(text:lower(rel[$ - 1 .. $]), ".e") then
+			rel = rel[1 .. $ - 2]
+		end if
+		for i = 1 to length(rel) do
+			if rel[i] = '/' then
+				rel[i] = '_'
+			end if
+		end for
+		return "https://docs.euphoriamt.org/" & rel & ".html#" & anchor
+	elsif pos_eu > 0 then
+		sequence rel = norm[pos_eu + 9 .. $] -- `euphoria/info.e`
+		if length(rel) > 2 and equal(text:lower(rel[$ - 1 .. $]), ".e") then
+			rel = rel[1 .. $ - 2]
+		end if
+		for i = 1 to length(rel) do
+			if rel[i] = '/' then
+				rel[i] = '_'
+			end if
+		end for
+		return "https://docs.euphoriamt.org/" & rel & ".html#" & anchor
+	elsif pos_ext > 0 then
+		sequence rel = norm[pos_ext + 13 .. $] -- `<ext>/file.e`
+		integer slash = find('/', rel)
+		if slash > 1 then
+			sequence ext_name = rel[1 .. slash - 1]
+			return "https://docs.euphoriamt.org/ext/" & ext_name & "/api.html#" & anchor
+		end if
+	end if
+
+	return ""
+end function
+
 --**
 -- Return 1 if symbol visibility is exported outside its own file (`public`, `export`, or `global`).
 public function is_exported(sequence sym)

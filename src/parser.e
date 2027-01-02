@@ -82,6 +82,9 @@ function collect_docblock(sequence all_tokens, integer decl_tok_idx)
 	sequence lines = {}
 	integer expected_line = decl_line - 1
 	integer k = decl_tok_idx - 1
+	integer skipped_blank = 0
+	integer saw_doc_comment = 0
+	integer crossed_gap = 0
 
 	while k >= 1 do
 		sequence tok = all_tokens[k]
@@ -89,32 +92,35 @@ function collect_docblock(sequence all_tokens, integer decl_tok_idx)
 		if tk != lexer:TOK_COMMENT and tk != lexer:TOK_DOC_COMMENT then
 			exit
 		end if
-		integer tl = tok[lexer:T_LINE]
-		-- Only attach comments immediately above (allow contiguous block)
-		if tl < expected_line then
+		sequence txt = tok[lexer:T_TEXT]
+		-- Hard boundary: stop at section/module divider comments (`--****`)
+		if length(txt) >= 6 and equal(txt[1 .. 6], "--****") then
 			exit
 		end if
-		sequence txt = tok[lexer:T_TEXT]
-		-- Skip decorative separator headers like `--****`
-		if length(txt) >= 4 and equal(txt[1 .. 4], "--**") then
-			integer all_stars = 1
-			for j = 3 to length(txt) do
-				if txt[j] != '*' and txt[j] != ' ' then
-					all_stars = 0
-					exit
-				end if
-			end for
-			if all_stars then
-				k -= 1
-				expected_line = tl - 1
-				continue
+		integer tl = tok[lexer:T_LINE]
+		if tl < expected_line then
+			-- Allow at most 1 blank line immediately above the declaration
+			-- (kept only if the comment block above contains a `--**` marker).
+			if length(lines) = 0 and tl = expected_line - 1 and not skipped_blank then
+				skipped_blank = 1
+				crossed_gap = 1
+			else
+				exit
 			end if
+		end if
+		if tk = lexer:TOK_DOC_COMMENT then
+			saw_doc_comment = 1
 		end if
 		sequence clean = strip_comment_prefix(txt)
 		lines = prepend(lines, clean)
 		expected_line = tl - 1
 		k -= 1
 	end while
+
+	-- Do not attach ordinary `--` comments across a blank line
+	if crossed_gap and not saw_doc_comment then
+		return ""
+	end if
 
 	sequence out = ""
 	for i = 1 to length(lines) do

@@ -173,3 +173,11 @@
 ## 2027-01-01 — Mudança para `.vsix` único universal (Linux + Windows)
 - `editors/vscode/src/extension.ts` resolve automaticamente `bin/${process.platform}-${process.arch}/eumt-lsp[.exe]` (mantendo fallback `bin/` e `eui src/main.ex`).
 - `scripts/build-vsix.sh` e `.github/workflows/release.yml` agora geram um único `build/eumt-vscode.vsix` universal (**20 arquivos, 1,29 MB, 0 warnings**).
+
+## 2027-01-02 — Implementação completa de `EUMT_LSP_DOCS_HANDOFF.md`
+- **`[P0]` `src/parser.e` (`collect_docblock()`):** limite rígido em `--****` (não vaza cabeçalhos de seção), permite até 1 linha em branco após bloco `--**` (nunca para comentários `--` comuns) e preserva indentação extra em blocos `` ```euphoria ``.
+- **`[P1]` `src/providers/common.e`, `hover.e`, `completion.e`:** adicionado `format_doc_markdown()` (normalização de GitHub Alerts `> [!WARNING]`/`CAUTION`/`IMPORTANT`/`TIP`/`NOTE`), `docs_anchor()`, `docs_url_for_builtin()` e `docs_url_for_path()` com links clicáveis `[Docs ↗](https://docs.euphoriamt.org/...)` no Hover.
+- **`[P1]` `scripts/sync-builtins-from-docs.py`:** sincronizado `src/builtins_db.e` (99 entradas) direto de `docs/docs-index.json` + `eui --dump-builtins`.
+- **`[P2]` `src/providers/signature.e`:** adicionado `trim_for_signature()` removendo `**Example`, `**See Also` e code fences de `signatureHelp`.
+- **`[P2]` Testes:** `tests/test_lexer_parser.ex` e `tests/test_providers.ex` expandidos (incluindo checagem real em `std/thread.e` e `std/sequence.e`: 100% rotinas públicas com `SYM_DOC`, zero marcadores Creole).
+- **Validação:** `eui -batch -test -no-exerr src/main.ex` OK, `eutest` **4/4 (100%)**, `build/linux-x64/eumt-lsp` (954 KB) + E2E OK.

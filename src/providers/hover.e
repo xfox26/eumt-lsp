@@ -11,13 +11,23 @@ include eup_virtual.e
 include workspace_index.e
 include providers/common.e
 
-function make_hover(sequence sig, sequence doc, sequence origin)
+function make_hover(sequence sig, sequence doc, sequence origin, sequence docs_url = "")
 	sequence md = "```euphoriamt\n" & sig & "\n```"
 	if length(doc) > 0 then
-		md &= "\n\n" & doc
+		md &= "\n\n" & prov_common:format_doc_markdown(doc)
 	end if
-	if length(origin) > 0 then
-		md &= "\n\n*Source: `" & origin & "`*"
+	if length(origin) > 0 or length(docs_url) > 0 then
+		md &= "\n\n*"
+		if length(origin) > 0 then
+			md &= "Source: `" & origin & "`"
+		end if
+		if length(docs_url) > 0 then
+			if length(origin) > 0 then
+				md &= " · "
+			end if
+			md &= "[Docs ↗](" & docs_url & ")"
+		end if
+		md &= "*"
 	end if
 	return ja:obj({
 		{"contents", ja:obj({
@@ -54,7 +64,7 @@ public function hover(sequence text, sequence parsed_doc, sequence file_path,
 				for s = 1 to length(syms) do
 					sequence sym = syms[s]
 					if prov_common:is_exported(sym) and equal(sym[parser:SYM_NAME], name) then
-						return make_hover(sym[parser:SYM_SIGNATURE], sym[parser:SYM_DOC], prov_common:basename(imp[3]))
+						return make_hover(sym[parser:SYM_SIGNATURE], sym[parser:SYM_DOC], prov_common:basename(imp[3]), prov_common:docs_url_for_path(imp[3], name))
 					end if
 				end for
 			end if
@@ -79,7 +89,7 @@ public function hover(sequence text, sequence parsed_doc, sequence file_path,
 	for i = 1 to length(doc_syms) do
 		sequence sym = doc_syms[i]
 		if equal(sym[parser:SYM_NAME], name) then
-			return make_hover(sym[parser:SYM_SIGNATURE], sym[parser:SYM_DOC], prov_common:basename(file_path))
+			return make_hover(sym[parser:SYM_SIGNATURE], sym[parser:SYM_DOC], prov_common:basename(file_path), prov_common:docs_url_for_path(file_path, name))
 		end if
 	end for
 
@@ -91,7 +101,7 @@ public function hover(sequence text, sequence parsed_doc, sequence file_path,
 		for s = 1 to length(syms) do
 			sequence sym = syms[s]
 			if prov_common:is_exported(sym) and equal(sym[parser:SYM_NAME], name) then
-				return make_hover(sym[parser:SYM_SIGNATURE], sym[parser:SYM_DOC], prov_common:basename(imp[3]))
+				return make_hover(sym[parser:SYM_SIGNATURE], sym[parser:SYM_DOC], prov_common:basename(imp[3]), prov_common:docs_url_for_path(imp[3], name))
 			end if
 		end for
 	end for
@@ -99,7 +109,7 @@ public function hover(sequence text, sequence parsed_doc, sequence file_path,
 	-- 5. Built-in catalog
 	sequence bi = builtins:lookup(name)
 	if length(bi) > 0 then
-		return make_hover(bi[builtins:B_SIGNATURE], bi[builtins:B_DOC], "built-in")
+		return make_hover(bi[builtins:B_SIGNATURE], bi[builtins:B_DOC], "built-in", prov_common:docs_url_for_builtin(name))
 	end if
 
 	return ja:J_NULL

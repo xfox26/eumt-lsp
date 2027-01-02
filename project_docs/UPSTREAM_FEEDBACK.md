@@ -14,7 +14,7 @@
 ## Bugs Upstream
 
 ### `[UP-BUG-002]` `EuphoriaMT` `v1.0.0` `windows-x64` `bin/eu.a` (MSVCRT) não linka no `windows-latest` (GCC 15.2 UCRT)
-- **Status:** aberto
+- **Status:** documentado *(decisão curto prazo: opção 3; avaliação `UCRT` registrada no roadmap `WIN-UCRT-1` / `INS-075`)*
 - **Alvo:** `EuphoriaMT` (release `windows-x64` / `bin/eu.a`)
 - **Versão verificada:** `EuphoriaMT v1.0.0` (`322923e`)
 - **Evidência:** GitHub Actions `windows-latest` run `53222735217`:
@@ -27,6 +27,7 @@
 - **Causa:** `eu.a` do bundle foi cross-compilado contra `MSVCRT` (Debian MinGW), enquanto o `C:/mingw64` (GCC 15.2.0) pré-instalado no `windows-latest` usa `UCRT`.
 - **Impacto no `eumt-lsp`:** Contornado em `.github/workflows/release.yml` fazendo cross-compile de `win32-x64` no `ubuntu-latest` com `gcc-mingw-w64-x86-64` (MSVCRT).
 - **Sugestão:** Gerar/empacotar `eu.a` `windows-x64` com `UCRT` (ex.: direto no `windows-latest`) ou documentar o CRT exigido (`MSVCRT`) no guia de instalação Windows.
+- **Resolução:** Requisito `MSVCRT` (incluindo incompatibilidade com `ucrt64` / `windows-latest` GCC 15.2 e erro exato `_setjmp`/`__imp___argc`) documentado em `docs/installing.txt` e `docs/e2c.txt`; avaliação futura de migração ou pacote `eu-ucrt.a` registrada como `WIN-UCRT-1` em `project_docs/ai/ROADMAP.json` e `[INS-075]` em `project_docs/ai/INSIGHTS.md`.
 
 ### `[UP-BUG-001]` `eu-web` `find_tag_end()` permite que comentário `--` engula `%>` na mesma linha (`<%-- comment %>`)
 - **Status:** descartado *(falso positivo — comportamento intencional e documentado em `eu-web/docs/ext/web/ARCHITECTURE.md` §6.1–6.2)*

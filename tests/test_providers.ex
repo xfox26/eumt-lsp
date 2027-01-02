@@ -5,6 +5,7 @@ include json_adapter.e
 include eup_virtual.e
 include parser.e
 include workspace_index.e
+include providers/common.e
 include providers/completion.e
 include providers/signature.e
 include providers/hover.e
@@ -132,6 +133,30 @@ test_equal("diag count = 1", 1, length(diags))
 test_equal("diag code = 0135", "0135", ja:obj_get(diags[1], "code"))
 test_equal("diag line0 = 2", 2, ja:obj_get(ja:obj_get(ja:obj_get(diags[1], "range"), "start"), "line"))
 test_equal("diag col0 = 3", 3, ja:obj_get(ja:obj_get(ja:obj_get(diags[1], "range"), "start"), "character"))
+
+-- 9. GFM Alert normalization, docs.euphoriamt.org links, and signatureHelp trimming
+sequence alert_in = "Intro\n> [!WARNING]\n> Watch out.\n> [!TIP]\n> Fast path.\n> [!NOTE]\n> Info."
+sequence alert_out = prov_common:format_doc_markdown(alert_in)
+test_true("alert WARNING normalized", match("> **⚠ Warning:**", alert_out) > 0)
+test_true("alert TIP normalized", match("> **💡 Tip:**", alert_out) > 0)
+test_true("alert NOTE normalized", match("> **ℹ Note:**", alert_out) > 0)
+
+test_equal("docs anchor ?", "q_print", prov_common:docs_anchor("?"))
+test_equal("docs url builtin", "https://docs.euphoriamt.org/builtins.html#append", prov_common:docs_url_for_builtin("append"))
+test_equal("docs url std/thread.e", "https://docs.euphoriamt.org/std_thread.html#thread_create", prov_common:docs_url_for_path("/opt/eu/include/std/thread.e", "thread_create"))
+test_equal("docs url std/net/socket.e", "https://docs.euphoriamt.org/std_net_socket.html#create", prov_common:docs_url_for_path("/opt/eu/include/std/net/socket.e", "create"))
+test_equal("docs url euphoria/info.e", "https://docs.euphoriamt.org/euphoria_info.html#version_string", prov_common:docs_url_for_path("/opt/eu/include/euphoria/info.e", "version_string"))
+test_equal("docs url ext/json", "https://docs.euphoriamt.org/ext/json/api.html#json_decode", prov_common:docs_url_for_path("/opt/eu/include/ext/json/codec.e", "json_decode"))
+test_equal("docs url user file empty", "", prov_common:docs_url_for_path("/home/user/app/main.ex", "foo"))
+
+sequence long_doc = "Short summary.\n\n**Parameters:**\n- `x`: value\n\n**Example:**\n```euphoria\n? x\n```\n\n**See Also:**\n`bar`"
+sequence trimmed_sig = prov_sig:trim_for_signature(long_doc)
+test_true("sig doc keeps summary", match("Short summary.", trimmed_sig) > 0)
+test_equal("sig doc omits Example", 0, match("**Example", trimmed_sig))
+test_equal("sig doc omits See Also", 0, match("**See Also", trimmed_sig))
+
+-- Builtin hover includes docs link
+test_true("hover builtin includes docs URL", match("https://docs.euphoriamt.org/builtins.html#find", ja:obj_get(ja:obj_get(hov_bi, "contents"), "value", "")) > 0)
 
 -- Cleanup temp files
 delete_file(tmp_dir & "/mathlib.e")

@@ -7,6 +7,7 @@
 
 namespace prov_sig
 
+include std/text.e
 include json_adapter.e
 include parser.e
 include builtins_db.e
@@ -132,6 +133,38 @@ function find_active_call(sequence text, integer cursor_off)
 	return {"", "", 0}
 end function
 
+--**
+-- Keep `signatureHelp` popups concise by stopping before `**Example`,
+-- `**See Also`, or fenced code blocks (full examples stay in `hover`).
+public function trim_for_signature(sequence doc)
+	if length(doc) = 0 then
+		return ""
+	end if
+	sequence out = ""
+	integer start = 1
+	integer n = length(doc)
+	for i = 1 to n + 1 do
+		if i > n or doc[i] = '\n' then
+			sequence ln = ""
+			if i > start then
+				ln = doc[start .. i - 1]
+			end if
+			sequence trimmed = text:trim_head(ln)
+			if (length(trimmed) >= 9 and equal(trimmed[1 .. 9], "**Example")) or
+				(length(trimmed) >= 10 and equal(trimmed[1 .. 10], "**See Also")) or
+				(length(trimmed) >= 3 and equal(trimmed[1 .. 3], "```")) then
+				exit
+			end if
+			if length(out) > 0 then
+				out &= "\n"
+			end if
+			out &= ln
+			start = i + 1
+		end if
+	end for
+	return prov_common:format_doc_markdown(text:trim(out))
+end function
+
 function make_sig_info(sequence sig_lbl, sequence doc, sequence param_labels, integer active_param)
 	sequence p_objs = {}
 	for i = 1 to length(param_labels) do
@@ -143,10 +176,11 @@ function make_sig_info(sequence sig_lbl, sequence doc, sequence param_labels, in
 		{"label", sig_lbl},
 		{"parameters", ja:arr(p_objs)}
 	})
-	if length(doc) > 0 then
+	sequence short_doc = trim_for_signature(doc)
+	if length(short_doc) > 0 then
 		sig_obj = ja:obj_set(sig_obj, "documentation", ja:obj({
 			{"kind", "markdown"},
-			{"value", doc}
+			{"value", short_doc}
 		}))
 	end if
 	integer ap = active_param
